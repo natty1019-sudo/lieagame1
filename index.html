@@ -162,10 +162,12 @@ h2.sec{font-size:26px;margin:22px 0 8px;font-family:"LXGW WenKai TC",sans-serif}
 .ss{display:flex;gap:2px}.ss svg{width:50px;height:50px}
 .lm{width:56px;height:56px;border-radius:50%;border:3px dashed #ccc;display:grid;place-items:center;color:#bbb;font-size:22px;font-weight:900}
 .lm.on{border:3px solid var(--k);background:var(--y);box-shadow:2px 2px 0 var(--k)}.lm svg{width:90%;height:90%}
-.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .md{background:#fff;border:2.5px solid #ccc;border-radius:20px;padding:10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
 .md.on{border-color:var(--k);box-shadow:3px 3px 0 var(--k)}.md svg{width:84px;height:auto}
-.md b{font-size:17px}.md small{font-size:13px;color:#666;line-height:1.5}.md em{font-style:normal;font-size:13px;color:#c2255c;font-weight:700}
+.md b{font-size:19px;line-height:1.5}.md small{font-size:16px;color:#555;line-height:1.7}.md em{font-style:normal;font-size:15px;color:#c2255c;font-weight:700;line-height:1.7}
+.md .zc .bp,.sn .zc .bp,.ly-t small .zc .bp,.nm-i .zc .bp,.redo .zc .bp{font-size:.46em}
+.md .zc,.ly-t small .zc{margin:0 .06em}
 .item.special{background:#fff9db}
 @media(max-width:520px){.srow{grid-template-columns:48px minmax(0,1fr) 52px;grid-template-areas:'g n m' 's s s'}.sg{grid-area:g;width:48px;height:48px}.sn{grid-area:n}.lm{grid-area:m;width:52px;height:52px}.ss{grid-area:s;justify-content:center}.ss svg{width:58px;height:58px}}
 .reveal{margin:10px 0 0;padding:8px 12px;border:2.5px dashed var(--k);border-radius:14px;background:#fff3bf;font-weight:900;font-size:clamp(22px,4.4vw,30px);text-align:center;animation:popin .3s}
@@ -182,9 +184,10 @@ h2.sec{font-size:26px;margin:22px 0 8px;font-family:"LXGW WenKai TC",sans-serif}
 .parent button.sure{background:#e03131;color:#fff}
 /* 注音（直排在字右側） */
 .zc{display:inline-flex;align-items:center;vertical-align:middle;margin:0 .03em}
-.zc .bp{display:inline-flex;flex-direction:column;align-items:center;font-size:.34em;line-height:1.02;margin-left:.08em;padding-right:.55em;font-weight:700;position:relative;font-family:inherit}
+.zc .bp{display:inline-flex;flex-direction:row;align-items:stretch;font-size:.34em;line-height:1.02;margin-left:.08em;font-weight:700;position:relative;font-family:inherit}
 .bp i{font-style:normal;position:relative;display:block}
-.bp i b{position:absolute;left:100%;top:-.15em;font-weight:500}
+.bp .sy{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.bp .tn{font-weight:700;font-size:.95em;line-height:1;align-self:flex-end;margin:0 0 .3em .02em}
 .bp .lt{line-height:.6}
 .qp .zc .bp{font-size:.42em}
 .lbl .zc .bp{font-size:.46em}
@@ -216,7 +219,7 @@ const ALLZ='ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧ�
 const LV=DATA.L,ZYM=DATA.ZY;
 const isHan=c=>/[\u4e00-\u9fff]/.test(c);
 function zcell(c,z){if(!z)return esc(c);let lt='',t='',b=z;if(b[0]==='˙'){lt='˙';b=b.slice(1)}const m=b.match(/[ˊˇˋ]$/);if(m){t=m[0];b=b.slice(0,-1)}
- const sy=[...b];return `<span class="zc"><span class="h">${esc(c)}</span><span class="bp">${lt?'<i class="lt">˙</i>':''}${sy.map((y,k)=>`<i>${y}${k===sy.length-1&&t?`<b>${t}</b>`:''}</i>`).join('')}</span></span>`}
+ const sy=[...b];return `<span class="zc"><span class="h">${esc(c)}</span><span class="bp"><span class="sy">${lt?'<i class="lt">˙</i>':''}${sy.map(y=>`<i>${y}</i>`).join('')}</span>${t?`<b class="tn">${t}</b>`:''}</span></span>`}
 function Z(s){const a=ZYM[s];if(!a)return esc(s);return [...s].map((c,i)=>zcell(c,a[i])).join('')}
 function genS1(L){return pick(L.sz,4).map(([c,w,z,sy])=>({p:'聽一聽，找出這個字！',zy:z,say:sy||c,opts:[c,...pick(L.sz.filter(x=>x[0]!==c).map(x=>x[0]),2)],nz:true}))}
 
