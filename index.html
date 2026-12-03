@@ -188,7 +188,7 @@ const COLORS=['#ffe066','#ffc078','#ffa8a8','#fcc2d7','#d0bfff','#a5d8ff','#b2f2
 const TYPES={'花':['🌸','花瓣旋風'],'水':['💧','泡泡水槍'],'火':['🔥','小小火球'],'星':['⭐','星星光線']};
 
 /* ===== 存檔 ===== */
-const KEY='zizi-save-v2';
+const KEY='leiagame1-save';
 const fresh=()=>({name:'',pet:{body:'round',color:'#fcc2d7',ears:'round',eyes:'sparkle',tail:'ball',mouth:'smile',type:'星'},pts:0,owned:[],equip:{},lv:{},created:false,voice:true,updated:0});
 let S=fresh();
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(fresh(),JSON.parse(r))}catch(e){}
