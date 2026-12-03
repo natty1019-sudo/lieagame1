@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>字字探險隊</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 手繪貼圖風的冒險遊戲，給 6–7 歲孩子：字大、按鈕大、每一步都有可愛回饋
+   IDEA: 像一張貼滿手繪貼圖的探險筆記本：地圖、對戰、夥伴都是貼紙
+   PICTURE: 細黑線＋平塗粉嫩色的原創小怪獸，旁邊有「！？」「♪」等手寫記號
+   COLOUR and TYPE: 米白紙張、黑色手繪線、奶油黃／粉紅／天空藍／薄荷綠；霞鶩文楷 TC 手寫感＋Noto Sans TC
+   LAYOUT: 頂部貼紙狀態列＋單欄主畫面（地圖／對戰／夥伴小屋），平板直橫都可 */
+:root{color-scheme:light;--k:#2b2b2b;--paper:#fffdf6;--y:#ffe066;--p:#ffc9d6;--b:#a5d8ff;--g:#b2f2bb;--r:#ff8787;--soft:#fff9e6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:18px/1.5 "LXGW WenKai TC","BiauKai","DFKai-SB","標楷體","Noto Sans TC",sans-serif;color:var(--k);background:var(--paper) radial-gradient(#e9e3d3 1.2px,transparent 1.3px) 0 0/22px 22px;min-height:100vh;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.hand,h1,.banner,.doo,.pv .pn,.box h2,.tabs button,.slotname,.rl,.fx{font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid #4dabf7;outline-offset:2px}
+.stk{border:3px solid var(--k);box-shadow:4px 4px 0 var(--k)}
+.top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px max(3vw,12px);background:var(--y);border-bottom:3px solid var(--k)}
+.me{display:flex;align-items:center;gap:8px;font-weight:900}
+.me svg{width:50px;height:50px;background:#fff;border-radius:50%;border:2.5px solid var(--k)}
+.me small{display:block;font-weight:700;font-size:13px;line-height:1}
+.pts{margin-left:auto;background:#fff;font-weight:900;border-radius:99px;padding:5px 14px;white-space:nowrap;border:2.5px solid var(--k);box-shadow:3px 3px 0 var(--k)}
+.nav{display:flex;gap:8px}
+.nav button{background:#fff;border-radius:14px;padding:5px 12px;font-weight:700;min-height:44px;white-space:nowrap;border:2.5px solid var(--k);box-shadow:3px 3px 0 var(--k)}
+.nav button.on{background:var(--p)}
+main{max-width:860px;margin:0 auto;padding:14px max(3vw,12px) 70px}
+h1{font-size:clamp(30px,5.4vw,42px);line-height:1.1;margin:10px 0 4px;font-weight:700;text-wrap:balance}
+.sub{margin:0 0 14px;color:#555}
+.go{background:var(--r);font-weight:900;border-radius:18px;padding:11px 24px;font-size:21px;min-height:56px;border:3px solid var(--k);box-shadow:4px 4px 0 var(--k)}
+.go.b{background:var(--b)}.go.w{background:#fff}
+.go:active,.opt:active,.nav button:active,.item button:active,.chip:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--k)}
+/* 地圖 */
+.map{position:relative;margin-top:6px}
+.band{position:absolute;left:0;right:0;border-radius:30px;border:3px solid var(--k);box-shadow:5px 5px 0 var(--k)}
+.banner{position:absolute;left:50%;transform:translateX(-50%) rotate(-2deg);background:#fff;border-radius:14px;padding:4px 22px;font-weight:700;font-size:26px;white-space:nowrap;border:3px solid var(--k);box-shadow:3px 3px 0 var(--k);z-index:2}
+.banner small{font-size:16px;color:#666;margin-left:6px}
+.path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.path path{fill:none;stroke:var(--k);stroke-width:4;stroke-linecap:round;stroke-dasharray:2 14;opacity:.55}
+.deco{position:absolute;transform:translate(-50%,-50%);width:52px;pointer-events:none}.deco svg{display:block;width:100%}
+.node{position:absolute;transform:translate(-50%,-50%);width:98px;height:98px;border-radius:50%;background:#fff;border:3px solid var(--k);box-shadow:4px 4px 0 var(--k);display:grid;place-items:center;z-index:3;padding:6px}
+.node svg{width:100%;height:100%}
+.node.done{background:var(--y)}
+.node .lbl{position:absolute;top:104px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:19px;font-weight:700;background:#fff;padding:2px 12px;border-radius:12px;line-height:1.35;border:2.5px solid var(--k)}
+.node .lbl b{display:block;font-size:12px;color:#666;font-weight:700;text-align:center;line-height:1.3}
+.node .ck{position:absolute;top:-10px;right:-14px;background:var(--y);font-size:14px;font-weight:900;border-radius:99px;padding:1px 8px;border:2.5px solid var(--k)}
+.walker{position:absolute;width:80px;transform:translate(-50%,-50%);z-index:4;pointer-events:none;animation:bob 1.6s ease-in-out infinite}
+/* 對戰 */
+.bh{display:flex;align-items:center;gap:12px;margin:4px 0 10px;font-size:22px;font-weight:700}
+.bh b{color:#666;font-size:15px;margin-right:6px}
+.back{background:#fff;border-radius:14px;padding:5px 14px;font-weight:700;min-height:44px;border:2.5px solid var(--k);box-shadow:3px 3px 0 var(--k)}
+.arena{position:relative;height:clamp(240px,42vw,320px);border-radius:28px;overflow:hidden;background:#fff;border:3px solid var(--k);box-shadow:5px 5px 0 var(--k)}
+.arena::before{content:"";position:absolute;left:-5%;right:-5%;bottom:-40%;height:70%;border-radius:50%;background:var(--g);border-top:3px solid var(--k)}
+.arena::after{content:"";position:absolute;right:6%;top:-30px;width:90px;height:90px;border-radius:50%;background:var(--y);border:3px solid var(--k)}
+.hpbox,.mybox{position:absolute;background:#fff;border-radius:14px;padding:5px 12px;font-weight:900;border:2.5px solid var(--k);box-shadow:3px 3px 0 var(--k);font-size:16px;z-index:2}
+.hpbox{left:4%;top:7%;width:min(48%,260px)}
+.mybox{right:4%;bottom:7%}
+.hpbar{height:14px;border-radius:99px;background:#fff;overflow:hidden;margin-top:4px;border:2.5px solid var(--k)}
+.hpbar i{display:block;height:100%;background:#8ce99a;border-right:2.5px solid var(--k);transition:width .6s}
+.foe{position:absolute;right:8%;top:12%;width:clamp(120px,24vw,180px);text-align:center;z-index:1}
+.foe .em{position:relative;z-index:1}.foe svg{width:100%;display:block}
+.plat{width:80%;height:22px;border-radius:50%;background:#0000001a;margin:-16px auto 0}
+.mine{position:absolute;left:5%;bottom:3%;width:clamp(125px,26vw,190px);z-index:1}
+.mine svg{display:block;width:100%}
+.doo{position:absolute;font-weight:700;font-size:clamp(22px,4vw,30px);pointer-events:none}
+.d1{left:-8%;top:-2%;transform:rotate(-12deg)}.d2{right:-6%;top:6%;transform:rotate(14deg);color:#f06595}
+.foe.hit .em{animation:hit .5s}.foe.caught .em{animation:caught .8s forwards}
+.mine.jump{animation:jump .5s}
+.fx{position:absolute;left:28%;top:32%;font-weight:700;font-size:24px;background:#fff;border:3px solid var(--k);box-shadow:3px 3px 0 var(--k);border-radius:16px;padding:3px 14px;white-space:nowrap;animation:rise 1.2s forwards;z-index:5}
+.shot{position:absolute;font-size:42px;z-index:4;animation:fly .55s ease-in forwards}
+.q{background:#fff;border-radius:28px;padding:16px clamp(14px,3vw,24px) 18px;margin-top:16px;border:3px solid var(--k);box-shadow:5px 5px 0 var(--k)}
+.stg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.stg span{font-size:14px;font-weight:700;padding:2px 10px;border-radius:99px;background:#fff;color:#999;border:2px solid #ccc}
+.stg span.c{background:var(--y);color:var(--k);border-color:var(--k)}.stg span.d{background:var(--g);color:var(--k);border-color:var(--k)}
+.qp{font-size:clamp(24px,4.4vw,30px);font-weight:900;display:flex;gap:12px;align-items:center;line-height:1.5}
+.say{width:56px;height:56px;border-radius:50%;background:var(--b);font-size:24px;flex:none;border:2.5px solid var(--k);box-shadow:3px 3px 0 var(--k)}
+.show{font-size:clamp(50px,11vw,80px);text-align:center;line-height:1.3;margin:10px 0 6px;font-weight:900;overflow-wrap:anywhere}
+.show.zyo{letter-spacing:.08em;color:#1c7ed6;font-family:inherit}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:14px;margin-top:12px}
+.opt{min-height:88px;border-radius:20px;background:var(--soft);font-size:clamp(30px,6vw,42px);font-weight:900;padding:6px 10px;line-height:1.3;border:3px solid var(--k);box-shadow:4px 4px 0 var(--k)}
+.opt.long{font-size:clamp(22px,4.4vw,30px)}
+.opt.ok{background:var(--g)}
+.opt.no,.opt.used{background:#f1f3f5;color:#bbb;border-color:#ccc;box-shadow:none}
+.opt.no{animation:shake .4s}
+.line{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;min-height:66px}
+.slot{min-width:66px;min-height:62px;border-radius:14px;border:3px dashed #999;display:grid;place-items:center;font-size:28px;font-weight:900;padding:0 10px}
+.slot.f{border:3px solid var(--k);background:var(--g)}
+.qn{text-align:center;color:#888;font-size:14px;margin-top:12px}
+/* 疊層 */
+.ov{position:fixed;inset:0;background:#2b2b2b80;display:grid;place-items:center;z-index:50;padding:16px}
+.box{background:#fff;border-radius:28px;padding:24px;text-align:center;max-width:440px;width:100%;animation:popin .35s;border:3px solid var(--k);box-shadow:6px 6px 0 var(--k)}
+.box h2{font-size:34px;margin:6px 0;line-height:1.2}
+.box p{margin:6px 0 14px;color:#444}
+.box .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.box svg{width:150px}
+.star{font-size:80px;line-height:1;color:var(--y);-webkit-text-stroke:3px var(--k)}
+/* 夥伴小屋 */
+.house{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:18px;align-items:start}
+.pv{background:#fff;border-radius:28px;padding:14px;text-align:center;position:sticky;top:90px;border:3px solid var(--k);box-shadow:5px 5px 0 var(--k)}
+.pv svg{width:100%;max-width:300px}
+.pv .pn{font-size:28px;font-weight:700}
+.pv .pt{color:#666;font-size:15px}
+.tabs{display:flex;gap:10px;margin-bottom:12px}
+.tabs button{flex:1;min-height:52px;border-radius:16px;background:#fff;font-weight:700;font-size:21px;border:3px solid var(--k);box-shadow:3px 3px 0 var(--k)}
+.tabs button.on{background:var(--p)}
+.slotname{font-weight:700;font-size:20px;margin:14px 0 6px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+.item{background:#fff;border-radius:20px;padding:10px;text-align:center;border:2.5px solid var(--k);box-shadow:3px 3px 0 var(--k)}
+.item.on{background:var(--y)}
+.item .ic svg{width:64px;height:64px;display:block;margin:2px auto}
+.item .nm{font-weight:700;font-size:16px}
+.item button{width:100%;min-height:44px;border-radius:14px;background:var(--g);font-weight:900;margin-top:6px;font-size:16px;border:2.5px solid var(--k);box-shadow:2px 2px 0 var(--k)}
+.item button.dim{background:#f1f3f5;color:#999;border-color:#ccc;box-shadow:none;cursor:default}
+.item button.wear{background:var(--b)}
+.item button.off{background:#fff}
+.row{margin-bottom:12px}
+.rl{font-weight:700;font-size:19px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:50px;padding:5px 14px;border-radius:14px;background:#fff;font-weight:700;border:2.5px solid var(--k);box-shadow:3px 3px 0 var(--k)}
+.chip.on{background:var(--p)}
+.sw{width:50px;height:50px;border-radius:50%;border:2.5px solid var(--k);box-shadow:3px 3px 0 var(--k)}
+.sw.on{outline:4px solid #4dabf7;outline-offset:2px}
+.hint{font-size:17px;color:#555;margin:-2px 0 6px}
+h1 .zc .bp{font-size:.3em}
+.sub .zc .bp,.hint .zc .bp,.pt .zc .bp{font-size:.55em}
+.rl .zc .bp,.chip .zc .bp,.go .zc .bp{font-size:.48em}
+.sub .zc,.hint .zc{margin:.1em .02em}
+#nm{width:100%;font:inherit;font-size:22px;font-weight:700;padding:10px 14px;border-radius:16px;border:3px solid var(--k);background:#fff}
+.parent{margin-top:28px;background:#fff;border-radius:20px;padding:12px 18px;font-size:16px;color:#444;border:2.5px solid var(--k)}
+.parent summary{font-weight:900;cursor:pointer;min-height:36px;color:var(--k)}
+.parent button{background:#fff;border:2.5px solid #e03131;color:#e03131;border-radius:12px;padding:8px 14px;font-weight:700;min-height:44px}
+.parent button.sure{background:#e03131;color:#fff}
+/* 注音（直排在字右側） */
+.zc{display:inline-flex;align-items:center;vertical-align:middle;margin:0 .03em}
+.zc .bp{display:inline-flex;flex-direction:column;align-items:center;font-size:.34em;line-height:1.02;margin-left:.08em;padding-right:.55em;font-weight:700;position:relative;font-family:inherit}
+.bp i{font-style:normal;position:relative;display:block}
+.bp i b{position:absolute;left:100%;top:-.15em;font-weight:500}
+.bp .lt{line-height:.6}
+.qp .zc .bp{font-size:.42em}
+.lbl .zc .bp{font-size:.46em}
+@keyframes bob{50%{transform:translate(-50%,-58%) rotate(-4deg)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes hit{20%,60%{transform:translateX(10px) rotate(10deg)}40%,80%{transform:translateX(-8px) rotate(-6deg)}}
+@keyframes caught{to{transform:scale(.1) rotate(180deg);opacity:0}}
+@keyframes jump{40%{transform:translateY(-26px) rotate(-6deg)}}
+@keyframes rise{from{transform:translateY(10px) rotate(-4deg);opacity:0}20%{opacity:1}to{transform:translateY(-50px) rotate(-4deg);opacity:0}}
+@keyframes fly{from{left:22%;top:62%;transform:scale(.6)}to{left:74%;top:24%;transform:scale(1.3) rotate(30deg)}}
+@keyframes popin{from{transform:scale(.8) rotate(-3deg);opacity:0}}
+@media(max-width:640px){.house{grid-template-columns:1fr}.pv{position:static}.pv svg{max-width:200px}.me span{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top" id="top"></header>
+<main id="app"><h1>字字探險隊</h1><p class="sub">載入中…</p></main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const ALLZ='ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ';
+
+/* ===== 題庫：康軒 115學年度 一上第一冊（生字、語詞與注音由建置程式產生） ===== */
+/*DATA*/const DATA={"L": [{"id": "g0", "no": "第一冊 開場", "name": "國字真簡單", "icon": "🔢", "sz": [], "stages": [{"title": "數一數", "qs": [{"p": "有幾顆蘋果？", "opts": ["三", "二", "五"], "show": "🍎🍎🍎"}, {"p": "有幾顆星星？", "opts": ["五", "四", "六"], "show": "⭐⭐⭐⭐⭐"}, {"p": "有幾顆氣球？", "opts": ["二", "三", "十"], "show": "🎈🎈"}, {"p": "有幾條小魚？", "opts": ["七", "八", "六"], "show": "🐟🐟🐟🐟🐟🐟🐟"}]}, {"title": "認一認", "qs": [{"p": "這個字是數字幾？", "opts": ["8", "6", "9"], "show": "八"}, {"p": "這個字是數字幾？", "opts": ["10", "7", "1"], "show": "十"}, {"p": "這個字是數字幾？", "opts": ["6", "8", "4"], "show": "六"}, {"p": "這個字是數字幾？", "opts": ["9", "7", "5"], "show": "九"}]}, {"title": "排排隊", "qs": [{"t": "order", "p": "從小排到大，依序點一點！", "words": ["一", "二", "三", "四", "五"]}, {"t": "order", "p": "從小排到大，依序點一點！", "words": ["六", "七", "八", "九", "十"]}, {"p": "「三」的後面是哪一個？", "opts": ["四", "二", "五"]}]}]}, {"id": "g1", "no": "第一冊 第1課", "name": "拍拍手", "icon": "👏", "sz": [["拍", "拍手", "ㄆㄞ"], ["手", "拍手", "ㄕㄡˇ"], ["左", "左右", "ㄗㄨㄛˇ"], ["右", "左右", "ㄧㄡˋ"], ["你", "你拍拍", "ㄋㄧˇ"], ["他", "他也拍", "ㄊㄚ"], ["也", "他也拍", "ㄧㄝˇ"], ["上", "上上下下", "ㄕㄤˋ"], ["下", "上上下下", "ㄒㄧㄚˋ"]], "stages": [{"title": "語詞配一配", "qs": [{"p": "拍＿＿", "opts": ["手", "左", "下"], "show": "👏"}, {"p": "「左」的相反是哪一個？", "opts": ["右", "上", "手"], "show": "⬅️ ➡️"}, {"p": "「上」的相反是哪一個？", "opts": ["下", "右", "也"], "show": "⬆️ ⬇️"}, {"p": "你拍拍，他＿＿拍。", "opts": ["也", "手", "右"]}]}, {"title": "課文想一想", "qs": [{"p": "課文裡，大家用什麼拍一拍？", "opts": ["手", "左", "下"], "show": "👐"}, {"t": "order", "p": "排出句子", "words": ["你拍拍", "他也拍"]}, {"t": "order", "p": "排出句子", "words": ["上上下下", "拍拍手"]}]}]}, {"id": "g2", "no": "第一冊 第2課", "name": "這是誰的", "icon": "🍬", "sz": [["這", "這是", "ㄓㄜˋ"], ["是", "這是", "ㄕˋ"], ["誰", "誰的", "ㄕㄟˊ"], ["的", "我的", "˙ㄉㄜ"], ["我", "我的", "ㄨㄛˇ"], ["分", "分好了", "ㄈㄣ"], ["好", "分好了", "ㄏㄠˇ"], ["了", "多了", "˙ㄌㄜ"], ["啊", "好啊", "ㄚ"], ["多", "多了", "ㄉㄨㄛ"], ["個", "個", "ㄍㄜˋ"]], "stages": [{"title": "語詞配一配", "qs": [{"p": "這是＿＿的？", "opts": ["誰", "我", "多"], "show": "❓"}, {"p": "多了一＿＿。", "opts": ["個", "好", "分"], "show": "🍬"}, {"p": "分＿＿了。", "opts": ["好", "是", "啊"], "show": "🍬🍬"}, {"p": "這＿＿我的。", "opts": ["是", "了", "個"]}]}, {"title": "課文想一想", "qs": [{"p": "哪一句是在問問題？", "opts": ["這是誰的？", "這是我的。", "分好了。"]}, {"t": "order", "p": "排出句子", "words": ["這是", "我的"]}, {"t": "order", "p": "排出句子", "words": ["多了", "一個"]}]}]}, {"id": "g3", "no": "第一冊 第3課", "name": "秋千", "icon": "🐦", "sz": [["秋", "秋千", "ㄑㄧㄡ"], ["千", "秋千", "ㄑㄧㄢ"], ["和", "和我玩", "ㄏㄜˊ", "河"], ["玩", "和我玩", "ㄨㄢˊ"], ["陪", "陪我", "ㄆㄟˊ"], ["高", "高山", "ㄍㄠ"], ["山", "高山", "ㄕㄢ"], ["到", "到大海", "ㄉㄠˋ"], ["大", "大海", "ㄉㄚˋ"], ["海", "大海", "ㄏㄞˇ"], ["朋", "好朋友", "ㄆㄥˊ"], ["友", "好朋友", "ㄧㄡˇ"], ["們", "們", "ㄇㄣˊ"], ["起", "一起", "ㄑㄧˇ"]], "stages": [{"title": "語詞配一配", "qs": [{"p": "高＿＿", "opts": ["山", "海", "千"], "show": "⛰️"}, {"p": "大＿＿", "opts": ["海", "山", "起"], "show": "🌊"}, {"p": "好朋＿＿", "opts": ["友", "們", "和"], "show": "🧒🧒"}, {"p": "我們一＿＿玩。", "opts": ["起", "友", "到"]}]}, {"title": "課文想一想", "qs": [{"p": "秋千往上盪，陪我上哪裡？", "opts": ["高山", "大海", "門外"], "show": "⬆️"}, {"p": "秋千往下盪，陪我到哪裡？", "opts": ["大海", "高山", "小路"], "show": "⬇️"}, {"t": "order", "p": "排出句子", "words": ["我們", "一起", "玩"]}]}]}, {"id": "g4", "no": "第一冊 第4課", "name": "大個子，小個子", "icon": "🐸", "sz": [["子", "子", "ㄗˇ"], ["小", "小個子", "ㄒㄧㄠˇ"], ["課", "上課", "ㄎㄜˋ"], ["兩", "兩個人", "ㄌㄧㄤˇ"], ["人", "兩個人", "ㄖㄣˊ"], ["拉", "手拉手", "ㄌㄚ"], ["看", "看看", "ㄎㄢˋ"], ["找", "找找", "ㄓㄠˇ"], ["隻", "一隻", "ㄓ"], ["青", "青蛙", "ㄑㄧㄥ"], ["蛙", "青蛙", "ㄨㄚ"], ["開", "開心", "ㄎㄞ"], ["心", "開心", "ㄒㄧㄣ"]], "stages": [{"title": "語詞配一配", "qs": [{"p": "一＿＿青蛙", "opts": ["隻", "個", "朵"], "show": "🐸"}, {"p": "手＿＿手", "opts": ["拉", "看", "找"], "show": "🤝"}, {"p": "一起上＿＿", "opts": ["課", "心", "人"], "show": "🏫"}, {"p": "看看找找好開＿＿。", "opts": ["心", "課", "子"], "show": "😄"}]}, {"title": "課文想一想", "qs": [{"p": "小個子看到幾隻青蛙？", "opts": ["一隻", "三隻", "兩隻"], "show": "🐸"}, {"p": "大個子找到幾隻青蛙？", "opts": ["三隻", "一隻", "兩隻"], "show": "🐸🐸🐸"}, {"t": "order", "p": "排出句子", "words": ["大個子", "小個子", "一起上課"]}]}]}, {"id": "g5", "no": "第一冊 第5課", "name": "比一比", "icon": "🚪", "sz": [["比", "比一比", "ㄅㄧˇ"], ["門", "門外", "ㄇㄣˊ"], ["裡", "門裡", "ㄌㄧˇ"], ["外", "門外", "ㄨㄞˋ"], ["有", "有什麼", "ㄧㄡˇ"], ["什", "什", "ㄕˊ", "十"], ["麼", "麼", "ㄇㄛˊ", "魔"], ["不", "不同", "ㄅㄨˋ"], ["同", "不同", "ㄊㄨㄥˊ"], ["早", "早上", "ㄗㄠˇ"], ["晚", "晚上", "ㄨㄢˇ"], ["王", "王子", "ㄨㄤˊ"], ["主", "主人", "ㄓㄨˇ"], ["又", "又有", "ㄧㄡˋ"]], "stages": [{"title": "語詞配一配", "qs": [{"p": "門裡，門＿＿", "opts": ["外", "有", "同"], "show": "🚪"}, {"p": "早上，＿＿上", "opts": ["晚", "早", "又"], "show": "🌙"}, {"p": "有什麼不＿＿？", "opts": ["同", "比", "主"], "show": "🤔"}, {"p": "比一＿＿", "opts": ["比", "有", "外"], "show": "⚖️"}]}, {"title": "長得好像", "qs": [{"p": "哪一個是「王子」的「王」？", "opts": ["王", "主"], "nz": true, "say": "王子的王"}, {"p": "哪一個是「主人」的「主」？", "opts": ["主", "王"], "nz": true, "say": "主人的主"}, {"p": "晚上會看到什麼？", "opts": ["🌙 月亮", "☀️ 太陽"]}, {"t": "order", "p": "排出句子", "words": ["門裡門外", "比一比"]}]}]}, {"id": "g6", "no": "第一冊 第6課", "name": "小路", "icon": "🌼", "sz": [["路", "小路", "ㄌㄨˋ"], ["長", "長長的", "ㄔㄤˊ", "常"], ["白", "白花", "ㄅㄞˊ"], ["花", "紅花", "ㄏㄨㄚ"], ["紅", "紅花", "ㄏㄨㄥˊ"], ["走", "走路", "ㄗㄡˇ"], ["在", "在路上", "ㄗㄞˋ"], ["向", "向小花", "ㄒㄧㄤˋ"], ["說", "說你好", "ㄕㄨㄛ"], ["朵", "一朵", "ㄉㄨㄛˇ"], ["從", "從這一頭", "ㄘㄨㄥˊ"], ["頭", "一頭", "ㄊㄡˊ"], ["那", "那一頭", "ㄋㄚˋ"]], "stages": [{"title": "語詞配一配", "qs": [{"p": "長長的小＿＿", "opts": ["路", "花", "頭"], "show": "🛤️"}, {"p": "小小的白＿＿", "opts": ["花", "路", "朵"], "show": "🌼"}, {"p": "一＿＿又一朵", "opts": ["朵", "頭", "那"], "show": "🌸🌸"}, {"p": "從這一頭，到＿＿一頭", "opts": ["那", "向", "在"], "show": "↔️"}]}, {"title": "課文想一想", "qs": [{"p": "小花陪我走在哪裡？", "opts": ["小路上", "高山上", "門裡"], "show": "🚶"}, {"p": "小路上開了什麼顏色的花？", "opts": ["紅花和白花", "黃花和藍花"]}, {"t": "order", "p": "排出句子", "words": ["我向小花", "說你好"]}]}]}], "ZY": {"大＿＿": ["ㄉㄚˋ", "", ""], "那一頭": ["ㄋㄚˋ", "ㄧ", "ㄊㄡˊ"], "小葉子": ["ㄒㄧㄠˇ", "ㄧㄝˋ", "˙ㄗ"], "牠會陪你一起闖關。答對題目賺點數，就能幫牠換新裝備！": ["ㄊㄚ", "ㄏㄨㄟˋ", "ㄆㄟˊ", "ㄋㄧˇ", "ㄧ", "ㄑㄧˇ", "ㄔㄨㄤˇ", "ㄍㄨㄢ", "", "ㄉㄚˊ", "ㄉㄨㄟˋ", "ㄊㄧˊ", "ㄇㄨˋ", "ㄓㄨㄢˋ", "ㄉㄧㄢˇ", "ㄕㄨˋ", "", "ㄐㄧㄡˋ", "ㄋㄥˊ", "ㄅㄤ", "ㄊㄚ", "ㄏㄨㄢˋ", "ㄒㄧㄣ", "ㄓㄨㄤ", "ㄅㄟˋ", ""], "誰": ["ㄕㄟˊ"], "捲捲": ["ㄐㄩㄢˇ", "ㄐㄩㄢˇ"], "課": ["ㄎㄜˋ"], "和我玩": ["ㄏㄜˊ", "ㄨㄛˇ", "ㄨㄢˊ"], "好朋＿＿": ["ㄏㄠˇ", "ㄆㄥˊ", "", ""], "頭": ["ㄊㄡˊ"], "五": ["ㄨˇ"], "o 嘴": ["", "", "ㄗㄨㄟˇ"], "十": ["ㄕˊ"], "長耳朵": ["ㄔㄤˊ", "ㄦˇ", "ㄉㄨㄛˇ"], "大笑": ["ㄉㄚˋ", "ㄒㄧㄠˋ"], "好啊": ["ㄏㄠˇ", "ㄚ"], "一隻": ["ㄧ", "ㄓ"], "拍手": ["ㄆㄞ", "ㄕㄡˇ"], "我們一起玩": ["ㄨㄛˇ", "˙ㄇㄣ", "ㄧ", "ㄑㄧˇ", "ㄨㄢˊ"], "小小的白＿＿": ["ㄒㄧㄠˇ", "ㄒㄧㄠˇ", "˙ㄉㄜ", "ㄅㄞˊ", "", ""], "青蛙": ["ㄑㄧㄥ", "ㄨㄚ"], "10": ["", ""], "心": ["ㄒㄧㄣ"], "哪一個是「王子」的「王」？": ["ㄋㄚˇ", "ㄧ", "˙ㄍㄜ", "ㄕˋ", "", "ㄨㄤˊ", "ㄗˇ", "", "˙ㄉㄜ", "", "ㄨㄤˊ", "", ""], "上上下下": ["ㄕㄤˋ", "ㄕㄤˋ", "ㄒㄧㄚˋ", "ㄒㄧㄚˋ"], "這是＿＿的？": ["ㄓㄜˋ", "ㄕˋ", "", "", "˙ㄉㄜ", ""], "說你好": ["ㄕㄨㄛ", "ㄋㄧˇ", "ㄏㄠˇ"], "蛙": ["ㄨㄚ"], "一起上課": ["ㄧ", "ㄑㄧˇ", "ㄕㄤˋ", "ㄎㄜˋ"], "我的": ["ㄨㄛˇ", "˙ㄉㄜ"], "這是我的。": ["ㄓㄜˋ", "ㄕˋ", "ㄨㄛˇ", "˙ㄉㄜ", ""], "六七八九十": ["ㄌㄧㄡˋ", "ㄑㄧ", "ㄅㄚ", "ㄐㄧㄡˇ", "ㄕˊ"], "大海": ["ㄉㄚˋ", "ㄏㄞˇ"], "名字": ["ㄇㄧㄥˊ", "ㄗˋ"], "一朵": ["ㄧ", "ㄉㄨㄛˇ"], "長長的小＿＿": ["ㄔㄤˊ", "ㄔㄤˊ", "˙ㄉㄜ", "ㄒㄧㄠˇ", "", ""], "好朋友": ["ㄏㄠˇ", "ㄆㄥˊ", "ㄧㄡˇ"], "🍬🍬": ["", ""], "↔️": ["", ""], "火屬性": ["ㄏㄨㄛˇ", "ㄕㄨˇ", "ㄒㄧㄥˋ"], "左": ["ㄗㄨㄛˇ"], "山": ["ㄕㄢ"], "子": ["ㄗˇ"], "上上下下拍拍手": ["ㄕㄤˋ", "ㄕㄤˋ", "ㄒㄧㄚˋ", "ㄒㄧㄚˋ", "ㄆㄞ", "ㄆㄞ", "ㄕㄡˇ"], "海": ["ㄏㄞˇ"], "🌼": [""], "🧒🧒": ["", ""], "兩個人": ["ㄌㄧㄤˇ", "ㄍㄜˋ", "ㄖㄣˊ"], "一＿＿青蛙": ["ㄧ", "", "", "ㄑㄧㄥ", "ㄨㄚ"], "看看找找好開＿＿。": ["ㄎㄢˋ", "ㄎㄢˋ", "ㄓㄠˇ", "ㄓㄠˇ", "ㄏㄠˇ", "ㄎㄞ", "", "", ""], "8": [""], "🌊": [""], "小": ["ㄒㄧㄠˇ"], "什": ["ㄕˊ"], "一個": ["ㄧ", "˙ㄍㄜ"], "走路": ["ㄗㄡˇ", "ㄌㄨˋ"], "頭上": ["ㄊㄡˊ", "ㄕㄤˋ"], "⬇️": ["", ""], "早上，＿＿上": ["ㄗㄠˇ", "ㄕㄤˋ", "", "", "", "ㄕㄤˋ"], "向": ["ㄒㄧㄤˋ"], "亮晶晶": ["ㄌㄧㄤˋ", "ㄐㄧㄥ", "ㄐㄧㄥ"], "從小排到大，依序點一點！": ["ㄘㄨㄥˊ", "ㄒㄧㄠˇ", "ㄆㄞˊ", "ㄉㄠˋ", "ㄉㄚˋ", "", "ㄧ", "ㄒㄩˋ", "ㄉㄧㄢˇ", "ㄧ", "ㄉㄧㄢˇ", ""], "早上": ["ㄗㄠˇ", "ㄕㄤˋ"], "大個子小個子一起上課": ["ㄉㄚˋ", "ㄍㄜˋ", "˙ㄗ", "ㄒㄧㄠˇ", "ㄍㄜˋ", "˙ㄗ", "ㄧ", "ㄑㄧˇ", "ㄕㄤˋ", "ㄎㄜˋ"], "小花陪我走在哪裡？": ["ㄒㄧㄠˇ", "ㄏㄨㄚ", "ㄆㄟˊ", "ㄨㄛˇ", "ㄗㄡˇ", "ㄗㄞˋ", "ㄋㄚˇ", "ㄌㄧˇ", ""], "笑瞇瞇": ["ㄒㄧㄠˋ", "ㄇㄧ", "ㄇㄧ"], "分": ["ㄈㄣ"], "又有": ["ㄧㄡˋ", "ㄧㄡˇ"], "我向小花說你好": ["ㄨㄛˇ", "ㄒㄧㄤˋ", "ㄒㄧㄠˇ", "ㄏㄨㄚ", "ㄕㄨㄛ", "ㄋㄧˇ", "ㄏㄠˇ"], "嘴巴": ["ㄗㄨㄟˇ", "˙ㄅㄚ"], "到": ["ㄉㄠˋ"], "🍎🍎🍎": ["", "", ""], "❓": [""], "這是我的": ["ㄓㄜˋ", "ㄕˋ", "ㄨㄛˇ", "˙ㄉㄜ"], "🐸": [""], "晚上會看到什麼？": ["ㄨㄢˇ", "ㄕㄤˋ", "ㄏㄨㄟˋ", "ㄎㄢˋ", "ㄉㄠˋ", "ㄕㄣˊ", "˙ㄇㄜ", ""], "朵": ["ㄉㄨㄛˇ"], "是": ["ㄕˋ"], "沒有": ["ㄇㄟˊ", "ㄧㄡˇ"], "閃閃": ["ㄕㄢˇ", "ㄕㄢˇ"], "有幾顆星星？": ["ㄧㄡˇ", "ㄐㄧˇ", "ㄎㄜ", "ㄒㄧㄥ", "ㄒㄧㄥ", ""], "啊": ["ㄚ"], "這是": ["ㄓㄜˋ", "ㄕˋ"], "到大海": ["ㄉㄠˋ", "ㄉㄚˋ", "ㄏㄞˇ"], "秋千往上盪，陪我上哪裡？": ["ㄑㄧㄡ", "ㄑㄧㄢ", "ㄨㄤˇ", "ㄕㄤˋ", "ㄉㄤˋ", "", "ㄆㄟˊ", "ㄨㄛˇ", "ㄕㄤˋ", "ㄋㄚˇ", "ㄌㄧˇ", ""], "紅花和白花": ["ㄏㄨㄥˊ", "ㄏㄨㄚ", "ㄏㄜˊ", "ㄅㄞˊ", "ㄏㄨㄚ"], "拍拍手": ["ㄆㄞ", "ㄆㄞ", "ㄕㄡˇ"], "多了一＿＿。": ["ㄉㄨㄛ", "˙ㄌㄜ", "ㄧ", "", "", ""], "🚪": [""], "高山上": ["ㄍㄠ", "ㄕㄢ", "ㄕㄤˋ"], "出發去冒險！": ["ㄔㄨ", "ㄈㄚ", "ㄑㄩˋ", "ㄇㄠˋ", "ㄒㄧㄢˇ", ""], "顏色": ["ㄧㄢˊ", "ㄙㄜˋ"], "有幾顆氣球？": ["ㄧㄡˇ", "ㄐㄧˇ", "ㄎㄜ", "ㄑㄧˋ", "ㄑㄧㄡˊ", ""], "長長的": ["ㄔㄤˊ", "ㄔㄤˊ", "˙ㄉㄜ"], "小路上開了什麼顏色的花？": ["ㄒㄧㄠˇ", "ㄌㄨˋ", "ㄕㄤˋ", "ㄎㄞ", "˙ㄌㄜ", "ㄕㄣˊ", "˙ㄇㄜ", "ㄧㄢˊ", "ㄙㄜˋ", "˙ㄉㄜ", "ㄏㄨㄚ", ""], "六": ["ㄌㄧㄡˋ"], "在路上": ["ㄗㄞˋ", "ㄌㄨˋ", "ㄕㄤˋ"], "秋千": ["ㄑㄧㄡ", "ㄑㄧㄢ"], "圓耳朵": ["ㄩㄢˊ", "ㄦˇ", "ㄉㄨㄛˇ"], "七": ["ㄑㄧ"], "右": ["ㄧㄡˋ"], "也": ["ㄧㄝˇ"], "好": ["ㄏㄠˇ"], "隻": ["ㄓ"], "🌙": [""], "⬆️": ["", ""], "「三」的後面是哪一個？": ["", "ㄙㄢ", "", "˙ㄉㄜ", "ㄏㄡˋ", "ㄇㄧㄢˋ", "ㄕˋ", "ㄋㄚˇ", "ㄧ", "˙ㄍㄜ", ""], "誰的": ["ㄕㄟˊ", "˙ㄉㄜ"], "⛰️": ["", ""], "7": [""], "⚖️": ["", ""], "千": ["ㄑㄧㄢ"], "你": ["ㄋㄧˇ"], "主人": ["ㄓㄨˇ", "ㄖㄣˊ"], "花": ["ㄏㄨㄚ"], "你拍拍他也拍": ["ㄋㄧˇ", "ㄆㄞ", "ㄆㄞ", "ㄊㄚ", "ㄧㄝˇ", "ㄆㄞ"], "毛球": ["ㄇㄠˊ", "ㄑㄧㄡˊ"], "黃花和藍花": ["ㄏㄨㄤˊ", "ㄏㄨㄚ", "ㄏㄜˊ", "ㄌㄢˊ", "ㄏㄨㄚ"], "左右": ["ㄗㄨㄛˇ", "ㄧㄡˋ"], "課文裡，大家用什麼拍一拍？": ["ㄎㄜˋ", "ㄨㄣˊ", "ㄌㄧˇ", "", "ㄉㄚˋ", "ㄐㄧㄚ", "ㄩㄥˋ", "ㄕㄣˊ", "˙ㄇㄜ", "ㄆㄞ", "ㄧ", "ㄆㄞ", ""], "走": ["ㄗㄡˇ"], "在": ["ㄗㄞˋ"], "有幾條小魚？": ["ㄧㄡˇ", "ㄐㄧˇ", "ㄊㄧㄠˊ", "ㄒㄧㄠˇ", "ㄩˊ", ""], "朋": ["ㄆㄥˊ"], "🏫": [""], "設計你的冒險夥伴": ["ㄕㄜˋ", "ㄐㄧˋ", "ㄋㄧˇ", "˙ㄉㄜ", "ㄇㄠˋ", "ㄒㄧㄢˇ", "ㄏㄨㄛˇ", "ㄅㄢˋ"], "手": ["ㄕㄡˇ"], "大個子，小個子": ["ㄉㄚˋ", "ㄍㄜˋ", "˙ㄗ", "", "ㄒㄧㄠˇ", "ㄍㄜˋ", "˙ㄗ"], "紅": ["ㄏㄨㄥˊ"], "從這一頭，到＿＿一頭": ["ㄘㄨㄥˊ", "ㄓㄜˋ", "ㄧ", "ㄊㄡˊ", "", "ㄉㄠˋ", "", "", "ㄧ", "ㄊㄡˊ"], "尖耳朵": ["ㄐㄧㄢ", "ㄦˇ", "ㄉㄨㄛˇ"], "這＿＿我的。": ["ㄓㄜˋ", "", "", "ㄨㄛˇ", "˙ㄉㄜ", ""], "看": ["ㄎㄢˋ"], "三隻": ["ㄙㄢ", "ㄓ"], "兩隻": ["ㄌㄧㄤˇ", "ㄓ"], "紅花": ["ㄏㄨㄥˊ", "ㄏㄨㄚ"], "圓圓": ["ㄩㄢˊ", "ㄩㄢˊ"], "拍＿＿": ["ㄆㄞ", "", ""], "上課": ["ㄕㄤˋ", "ㄎㄜˋ"], "比一＿＿": ["ㄅㄧˇ", "ㄧ", "", ""], "☀️ 太陽": ["", "", "", "ㄊㄞˋ", "ㄧㄤˊ"], "聽一聽，找出這個字！": ["ㄊㄧㄥ", "ㄧ", "ㄊㄧㄥ", "", "ㄓㄠˇ", "ㄔㄨ", "ㄓㄜˋ", "ㄍㄜˋ", "ㄗˋ", ""], "他": ["ㄊㄚ"], "兩": ["ㄌㄧㄤˇ"], "同": ["ㄊㄨㄥˊ"], "什麼都沒有": ["ㄕㄣˊ", "˙ㄇㄜ", "ㄉㄡ", "ㄇㄟˊ", "ㄧㄡˇ"], "🚶": [""], "⬆️ ⬇️": ["", "", "", "", ""], "看看": ["ㄎㄢˋ", "ㄎㄢˋ"], "👐": [""], "我向小花": ["ㄨㄛˇ", "ㄒㄧㄤˋ", "ㄒㄧㄠˇ", "ㄏㄨㄚ"], "不": ["ㄅㄨˋ"], "下": ["ㄒㄧㄚˋ"], "八": ["ㄅㄚ"], "說": ["ㄕㄨㄛ"], "哪一個是「主人」的「主」？": ["ㄋㄚˇ", "ㄧ", "˙ㄍㄜ", "ㄕˋ", "", "ㄓㄨˇ", "ㄖㄣˊ", "", "˙ㄉㄜ", "", "ㄓㄨˇ", "", ""], "🤔": [""], "🛤️": ["", ""], "找": ["ㄓㄠˇ"], "陪我": ["ㄆㄟˊ", "ㄨㄛˇ"], "二": ["ㄦˋ"], "拍": ["ㄆㄞ"], "有什麼": ["ㄧㄡˇ", "ㄕㄣˊ", "˙ㄇㄜ"], "四": ["ㄙˋ"], "🐟🐟🐟🐟🐟🐟🐟": ["", "", "", "", "", "", ""], "他也拍": ["ㄊㄚ", "ㄧㄝˇ", "ㄆㄞ"], "我": ["ㄨㄛˇ"], "哪一句是在問問題？": ["ㄋㄚˇ", "ㄧ", "ㄐㄩˋ", "ㄕˋ", "ㄗㄞˋ", "ㄨㄣˋ", "ㄨㄣˋ", "ㄊㄧˊ", ""], "比一比": ["ㄅㄧˇ", "ㄧ", "ㄅㄧˇ"], "⬅️ ➡️": ["", "", "", "", ""], "有": ["ㄧㄡˇ"], "麼": ["ㄇㄛˊ"], "又": ["ㄧㄡˋ"], "找找": ["ㄓㄠˇ", "ㄓㄠˇ"], "不服氣": ["ㄅㄨˋ", "ㄈㄨˊ", "ㄑㄧˋ"], "葉子": ["ㄧㄝˋ", "˙ㄗ"], "一起": ["ㄧ", "ㄑㄧˇ"], "裡": ["ㄌㄧˇ"], "小角角": ["ㄒㄧㄠˇ", "ㄐㄧㄠˇ", "ㄐㄧㄠˇ"], "門裡": ["ㄇㄣˊ", "ㄌㄧˇ"], "一＿＿又一朵": ["ㄧ", "", "", "ㄧㄡˋ", "ㄧ", "ㄉㄨㄛˇ"], "晚上": ["ㄨㄢˇ", "ㄕㄤˋ"], "這": ["ㄓㄜˋ"], "大": ["ㄉㄚˋ"], "這是誰的": ["ㄓㄜˋ", "ㄕˋ", "ㄕㄟˊ", "˙ㄉㄜ"], "高": ["ㄍㄠ"], "身體": ["ㄕㄣ", "ㄊㄧˇ"], "🔥 火・小小火球": ["", "", "ㄏㄨㄛˇ", "", "ㄒㄧㄠˇ", "ㄒㄧㄠˇ", "ㄏㄨㄛˇ", "ㄑㄧㄡˊ"], "一二三四五": ["ㄧ", "ㄦˋ", "ㄙㄢ", "ㄙˋ", "ㄨˇ"], "人": ["ㄖㄣˊ"], "早": ["ㄗㄠˇ"], "🌙 月亮": ["", "", "ㄩㄝˋ", "ㄌㄧㄤˋ"], "「左」的相反是哪一個？": ["", "ㄗㄨㄛˇ", "", "˙ㄉㄜ", "ㄒㄧㄤ", "ㄈㄢˇ", "ㄕˋ", "ㄋㄚˇ", "ㄧ", "˙ㄍㄜ", ""], "向小花": ["ㄒㄧㄤˋ", "ㄒㄧㄠˇ", "ㄏㄨㄚ"], "不同": ["ㄅㄨˋ", "ㄊㄨㄥˊ"], "一頭": ["ㄧ", "ㄊㄡˊ"], "1": [""], "圓滾滾": ["ㄩㄢˊ", "ㄍㄨㄣˇ", "ㄍㄨㄣˇ"], "秋千往下盪，陪我到哪裡？": ["ㄑㄧㄡ", "ㄑㄧㄢ", "ㄨㄤˇ", "ㄒㄧㄚˋ", "ㄉㄤˋ", "", "ㄆㄟˊ", "ㄨㄛˇ", "ㄉㄠˋ", "ㄋㄚˇ", "ㄌㄧˇ", ""], "有什麼不＿＿？": ["ㄧㄡˇ", "ㄕㄣˊ", "˙ㄇㄜ", "ㄅㄨˋ", "", "", ""], "白": ["ㄅㄞˊ"], "這是誰的？": ["ㄓㄜˋ", "ㄕˋ", "ㄕㄟˊ", "˙ㄉㄜ", ""], "和": ["ㄏㄜˊ"], "⭐⭐⭐⭐⭐": ["", "", "", "", ""], "星屬性": ["ㄒㄧㄥ", "ㄕㄨˇ", "ㄒㄧㄥˋ"], "個": ["ㄍㄜˋ"], "💧 水・泡泡水槍": ["", "", "ㄕㄨㄟˇ", "", "ㄆㄠˋ", "ㄆㄠˋ", "ㄕㄨㄟˇ", "ㄑㄧㄤ"], "手＿＿手": ["ㄕㄡˇ", "", "", "ㄕㄡˇ"], "4": [""], "多": ["ㄉㄨㄛ"], "那": ["ㄋㄚˋ"], "⭐ 星・星星光線": ["", "", "ㄒㄧㄥ", "", "ㄒㄧㄥ", "ㄒㄧㄥ", "ㄍㄨㄤ", "ㄒㄧㄢˋ"], "玩": ["ㄨㄢˊ"], "小個子": ["ㄒㄧㄠˇ", "ㄍㄜˋ", "˙ㄗ"], "多了一個": ["ㄉㄨㄛ", "˙ㄌㄜ", "ㄧ", "˙ㄍㄜ"], "分＿＿了。": ["ㄈㄣ", "", "", "˙ㄌㄜ", ""], "🤝": [""], "水屬性": ["ㄕㄨㄟˇ", "ㄕㄨˇ", "ㄒㄧㄥˋ"], "這個字是數字幾？": ["ㄓㄜˋ", "ㄍㄜˋ", "ㄗˋ", "ㄕˋ", "ㄕㄨˋ", "ㄗˋ", "ㄐㄧˇ", ""], "外": ["ㄨㄞˋ"], "排出句子": ["ㄆㄞˊ", "ㄔㄨ", "ㄐㄩˋ", "˙ㄗ"], "三": ["ㄙㄢ"], "王子": ["ㄨㄤˊ", "ㄗˇ"], "👏": [""], "比": ["ㄅㄧˇ"], "門裡門外比一比": ["ㄇㄣˊ", "ㄌㄧˇ", "ㄇㄣˊ", "ㄨㄞˋ", "ㄅㄧˇ", "ㄧ", "ㄅㄧˇ"], "多了": ["ㄉㄨㄛ", "˙ㄌㄜ"], "長": ["ㄔㄤˊ"], "6": [""], "屬性（答對時的招式）": ["ㄕㄨˇ", "ㄒㄧㄥˋ", "", "ㄉㄚˊ", "ㄉㄨㄟˋ", "ㄕˊ", "˙ㄉㄜ", "ㄓㄠ", "ㄕˋ", ""], "上": ["ㄕㄤˋ"], "豆豆": ["ㄉㄡˋ", "ㄉㄡˋ"], "九": ["ㄐㄧㄡˇ"], "一": ["ㄧ"], "們": ["ㄇㄣˊ"], "開心": ["ㄎㄞ", "ㄒㄧㄣ"], "小個子看到幾隻青蛙？": ["ㄒㄧㄠˇ", "ㄍㄜˋ", "˙ㄗ", "ㄎㄢˋ", "ㄉㄠˋ", "ㄐㄧˇ", "ㄓ", "ㄑㄧㄥ", "ㄨㄚ", ""], "ω 嘴": ["", "", "ㄗㄨㄟˇ"], "5": [""], "陪": ["ㄆㄟˊ"], "大個子找到幾隻青蛙？": ["ㄉㄚˋ", "ㄍㄜˋ", "˙ㄗ", "ㄓㄠˇ", "ㄉㄠˋ", "ㄐㄧˇ", "ㄓ", "ㄑㄧㄥ", "ㄨㄚ", ""], "🍬": [""], "水滴": ["ㄕㄨㄟˇ", "ㄉㄧ"], "我們一＿＿玩。": ["ㄨㄛˇ", "˙ㄇㄣ", "ㄧ", "", "", "ㄨㄢˊ", ""], "你拍拍": ["ㄋㄧˇ", "ㄆㄞ", "ㄆㄞ"], "有幾顆蘋果？": ["ㄧㄡˇ", "ㄐㄧˇ", "ㄎㄜ", "ㄆㄧㄥˊ", "ㄍㄨㄛˇ", ""], "幫夥伴取一個名字": ["ㄅㄤ", "ㄏㄨㄛˇ", "ㄅㄢˋ", "ㄑㄩˇ", "ㄧ", "˙ㄍㄜ", "ㄇㄧㄥˊ", "ㄗˋ"], "🌸 花・花瓣旋風": ["", "", "ㄏㄨㄚ", "", "ㄏㄨㄚ", "ㄅㄢˋ", "ㄒㄩㄢˊ", "ㄈㄥ"], "高＿＿": ["ㄍㄠ", "", ""], "我們": ["ㄨㄛˇ", "˙ㄇㄣ"], "🐸🐸🐸": ["", "", ""], "門外": ["ㄇㄣˊ", "ㄨㄞˋ"], "國字真簡單": ["ㄍㄨㄛˊ", "ㄗˋ", "ㄓㄣ", "ㄐㄧㄢˇ", "ㄉㄢ"], "友": ["ㄧㄡˇ"], "路": ["ㄌㄨˋ"], "尾巴": ["ㄨㄟˇ", "˙ㄅㄚ"], "花屬性": ["ㄏㄨㄚ", "ㄕㄨˇ", "ㄒㄧㄥˋ"], "9": [""], "了": ["˙ㄌㄜ"], "高山": ["ㄍㄠ", "ㄕㄢ"], "拉": ["ㄌㄚ"], "門": ["ㄇㄣˊ"], "🎈🎈": ["", ""], "睏睏": ["ㄎㄨㄣˋ", "ㄎㄨㄣˋ"], "從這一頭": ["ㄘㄨㄥˊ", "ㄓㄜˋ", "ㄧ", "ㄊㄡˊ"], "的": ["ㄉㄧˋ"], "小路": ["ㄒㄧㄠˇ", "ㄌㄨˋ"], "青": ["ㄑㄧㄥ"], "一起上＿＿": ["ㄧ", "ㄑㄧˇ", "ㄕㄤˋ", "", ""], "開": ["ㄎㄞ"], "大個子": ["ㄉㄚˋ", "ㄍㄜˋ", "˙ㄗ"], "白花": ["ㄅㄞˊ", "ㄏㄨㄚ"], "王": ["ㄨㄤˊ"], "我的夥伴": ["ㄨㄛˇ", "˙ㄉㄜ", "ㄏㄨㄛˇ", "ㄅㄢˋ"], "你拍拍，他＿＿拍。": ["ㄋㄧˇ", "ㄆㄞ", "ㄆㄞ", "", "ㄊㄚ", "", "", "ㄆㄞ", ""], "小路上": ["ㄒㄧㄠˇ", "ㄌㄨˋ", "ㄕㄤˋ"], "「上」的相反是哪一個？": ["", "ㄕㄤˋ", "", "˙ㄉㄜ", "ㄒㄧㄤ", "ㄈㄢˇ", "ㄕˋ", "ㄋㄚˇ", "ㄧ", "˙ㄍㄜ", ""], "分好了。": ["ㄈㄣ", "ㄏㄠˇ", "˙ㄌㄜ", ""], "起": ["ㄑㄧˇ"], "手拉手": ["ㄕㄡˇ", "ㄌㄚ", "ㄕㄡˇ"], "🌸🌸": ["", ""], "秋": ["ㄑㄧㄡ"], "主": ["ㄓㄨˇ"], "門裡，門＿＿": ["ㄇㄣˊ", "ㄌㄧˇ", "", "ㄇㄣˊ", "", ""], "從": ["ㄘㄨㄥˊ"], "門裡門外": ["ㄇㄣˊ", "ㄌㄧˇ", "ㄇㄣˊ", "ㄨㄞˋ"], "晚": ["ㄨㄢˇ"], "眼睛": ["ㄧㄢˇ", "ㄐㄧㄥ"], "分好了": ["ㄈㄣ", "ㄏㄠˇ", "˙ㄌㄜ"], "😄": [""]}};/*END*/
+const LV=DATA.L,ZYM=DATA.ZY;
+const isHan=c=>/[\u4e00-\u9fff]/.test(c);
+function zcell(c,z){if(!z)return esc(c);let lt='',t='',b=z;if(b[0]==='˙'){lt='˙';b=b.slice(1)}const m=b.match(/[ˊˇˋ]$/);if(m){t=m[0];b=b.slice(0,-1)}
+ const sy=[...b];return `<span class="zc"><span class="h">${esc(c)}</span><span class="bp">${lt?'<i class="lt">˙</i>':''}${sy.map((y,k)=>`<i>${y}${k===sy.length-1&&t?`<b>${t}</b>`:''}</i>`).join('')}</span></span>`}
+function Z(s){const a=ZYM[s];if(!a)return esc(s);return [...s].map((c,i)=>zcell(c,a[i])).join('')}
+function genS1(L){return pick(L.sz,4).map(([c,w,z,sy])=>({p:'聽一聽，找出這個字！',zy:z,say:sy||c,opts:[c,...pick(L.sz.filter(x=>x[0]!==c).map(x=>x[0]),2)],nz:true}))}
+
+/* ===== 裝備 ===== */
+const ITEMS=[
+ {id:'bow',slot:'head',ic:'🎀',name:'蝴蝶結',cost:30},{id:'cap',slot:'head',ic:'🧢',name:'探險帽',cost:40},
+ {id:'glasses',slot:'face',ic:'👓',name:'聰明眼鏡',cost:40},{id:'scarf',slot:'neck',ic:'🧣',name:'溫暖圍巾',cost:50},
+ {id:'flag',slot:'hand',ic:'🚩',name:'冒險小旗',cost:50},{id:'bag',slot:'back',ic:'🎒',name:'探險背包',cost:60},
+ {id:'shades',slot:'face',ic:'🕶️',name:'酷酷墨鏡',cost:60},{id:'tophat',slot:'head',ic:'🎩',name:'魔術帽',cost:80},
+ {id:'shield',slot:'hand',ic:'🛡️',name:'勇氣盾牌',cost:90},{id:'wand',slot:'hand',ic:'🪄',name:'魔法棒',cost:100},
+ {id:'cape',slot:'back',ic:'🦸',name:'英雄披風',cost:120},{id:'wings',slot:'back',ic:'🕊️',name:'天使翅膀',cost:150},
+ {id:'crown',slot:'head',ic:'👑',name:'國王皇冠',cost:200}];
+const SLOTS={head:'頭上',face:'臉上',neck:'脖子',hand:'手上',back:'背上'};
+const COLORS=['#ffe066','#ffc078','#ffa8a8','#fcc2d7','#d0bfff','#a5d8ff','#b2f2bb','#ced4da','#e8c39e','#fff'];
+const TYPES={'花':['🌸','花瓣旋風'],'水':['💧','泡泡水槍'],'火':['🔥','小小火球'],'星':['⭐','星星光線']};
+
+/* ===== 存檔 ===== */
+const KEY='zizi-save-v2';
+const fresh=()=>({name:'',pet:{body:'round',color:'#fcc2d7',ears:'round',eyes:'sparkle',tail:'ball',mouth:'smile',type:'星'},pts:0,owned:[],equip:{},lv:{},created:false,voice:true,updated:0});
+let S=fresh();
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(fresh(),JSON.parse(r))}catch(e){}
+let REF=null,TTS=null,wq=Promise.resolve(),wt;
+function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ clearTimeout(wt);wt=setTimeout(()=>{if(!REF)return;const j=JSON.stringify(S),u=S.updated;wq=wq.then(()=>REF.set({json:j,updated:u})).catch(()=>{})},800)}
+async function cloud(){
+ if(!window.claude||!claude.use)return;
+ claude.use('tts').then(t=>{if(t)TTS=t}).catch(()=>{});
+ try{const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
+  const id=await user.id();if(!id)return;const ref=db.collection('data/users/'+id).doc('save2');
+  const r=await Promise.race([ref.get(),new Promise(res=>setTimeout(()=>res('__to'),10000))]);if(r==='__to')return;
+  let d=r;if(d&&typeof d.data==='function')d=d.data();else if(d&&d.data&&typeof d.data==='object'&&!d.json)d=d.data;
+  REF=ref;
+  if(d&&d.json){const c=JSON.parse(d.json);if((c.updated||0)>(S.updated||0)){S=Object.assign(fresh(),c);try{localStorage.setItem(KEY,d.json)}catch(e){}if(view!=='battle'){view=S.created?'map':'create';render()}}}
+  else if(S.created)save();
+ }catch(e){}
+}
+
+/* ===== 聲音 ===== */
+let AC;
+function tone(fs,d=.12){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();let t=AC.currentTime;for(const f of fs){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.85}}catch(e){}}
+const FEMALE=/(HsiaoChen|HsiaoYu|Hsiao|曉臻|曉雨|曉|Yating|雅婷|Hanhan|涵涵|Meijia|美佳|Mei-Jia|Google 國語|Google\s*國語（臺灣）|Google 國語 \(臺灣\))/i,MALE=/(Zhiwei|志偉|YunJhe|雲哲|Yun)/i;
+let VOICE=null;
+function pickVoice(){try{const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[],tw=vs.filter(v=>/zh[-_](TW|Hant)/i.test(v.lang)&&!MALE.test(v.name));
+ VOICE=tw.find(v=>/Natural|Online/i.test(v.name)&&FEMALE.test(v.name))||tw.find(v=>FEMALE.test(v.name))||tw[0]||null}catch(e){}}
+try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
+/* 手機（尤其 iPhone/iPad）要在第一次觸控時「解鎖」聲音 */
+let unlocked=false;
+function unlockAudio(){if(unlocked)return;unlocked=true;
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}
+ try{const s=window.speechSynthesis;if(s){const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='zh-TW';s.speak(u);pickVoice()}}catch(e){}}
+['touchend','pointerdown','click'].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true}));
+function claudeSpeak(t){if(!TTS)return;TTS.speak(t,{language:'zh-TW',rate:.8,voice:'airy'}).catch(()=>{})}
+function webSpeak(t,fail){try{const s=window.speechSynthesis;if(!s||!window.SpeechSynthesisUtterance){fail();return}
+ if(!VOICE)pickVoice();s.cancel();if(s.paused)s.resume();
+ const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=.75;u.pitch=1.25;u.volume=1;if(VOICE)u.voice=VOICE;
+ let ok=false;u.onstart=()=>{ok=true};u.onerror=e=>{if(!ok&&e.error!=='interrupted'&&e.error!=='canceled')fail()};
+ s.speak(u);setTimeout(()=>{if(!ok&&!s.speaking)fail()},1800)}catch(e){fail()}}
+function speak(t){if(!t||!S.voice)return;webSpeak(t,()=>claudeSpeak(t))}
+
+/* ===== 夥伴繪製 ===== */
+function shade(h,p){const n=parseInt(h.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(p<0?v*(1+p):v+(255-v)*p)));return '#'+[n>>16,n>>8&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('')}
+const E=(x,y,s,ch)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" dominant-baseline="central">${ch}</text>`;
+/* 手繪裝備（以 0,0 為中心，約 ±32） */
+const IK='stroke="#2b2b2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const ITEM_ART={
+ bow:`<path d="M-4 0 L-28 -15 Q-35 0 -28 15Z" fill="#ff8fab" ${IK}/><path d="M4 0 L28 -15 Q35 0 28 15Z" fill="#ff8fab" ${IK}/><path d="M-22 -6 L-12 -2 M22 -6 L12 -2" ${IK}/><circle r="7" fill="#ffc9d6" ${IK}/>`,
+ cap:`<path d="M-24 6 Q-25 -22 0 -22 Q25 -22 24 6Z" fill="#a5d8ff" ${IK}/><path d="M14 4 Q32 2 36 10 Q22 15 4 10Z" fill="#74c0fc" ${IK}/><path d="M0 -22 L0 4 M-12 -18 Q-8 -6 -10 5" fill="none" ${IK}/><circle cy="-23" r="3.5" fill="#fff" ${IK}/>`,
+ glasses:`<circle cx="-15" r="12" fill="#e7f5ff" ${IK}/><circle cx="15" r="12" fill="#e7f5ff" ${IK}/><path d="M-3 -1 Q0 -5 3 -1 M-27 -2 L-34 -6 M27 -2 L34 -6" fill="none" ${IK}/><path d="M-20 -5 l4 -3 M10 -5 l4 -3" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+ shades:`<path d="M-30 -9 L-3 -9 Q-2 10 -16 10 Q-30 10 -30 -9Z" fill="#343a40" ${IK}/><path d="M30 -9 L3 -9 Q2 10 16 10 Q30 10 30 -9Z" fill="#343a40" ${IK}/><path d="M-3 -7 L3 -7 M-30 -9 L-35 -12 M30 -9 L35 -12" ${IK}/><path d="M-24 -4 l6 0 M9 -4 l6 0" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+ scarf:`<path d="M-28 -8 Q0 6 28 -8 L28 4 Q0 18 -28 4Z" fill="#ff8787" ${IK}/><path d="M8 8 L12 32 L22 30 L19 6Z" fill="#ff8787" ${IK}/><path d="M-16 0 l0 8 M-4 3 l0 9 M10 13 l9 -1 M11 22 l9 -1" ${IK}/>`,
+ flag:`<path d="M-10 32 L-10 -30" ${IK}/><path d="M-10 -30 L24 -18 L-10 -6Z" fill="#ff8787" ${IK}/><circle cx="-10" cy="-32" r="4" fill="#ffe066" ${IK}/>`,
+ bag:`<rect x="-22" y="-20" width="44" height="46" rx="14" fill="#ffc078" ${IK}/><path d="M-12 -20 Q-12 -32 0 -32 Q12 -32 12 -20" fill="none" ${IK}/><rect x="-13" y="2" width="26" height="16" rx="6" fill="#ffe8cc" ${IK}/><path d="M-22 -6 L22 -6" ${IK}/>`,
+ tophat:`<path d="M-30 14 Q0 24 30 14 Q32 6 20 6 L-20 6 Q-32 6 -30 14Z" fill="#495057" ${IK}/><path d="M-18 8 L-16 -28 Q0 -32 16 -28 L18 8Z" fill="#495057" ${IK}/><path d="M-17 -4 Q0 0 17 -4 L17.5 4 Q0 8 -17.5 4Z" fill="#ff8fab" ${IK}/>`,
+ shield:`<path d="M0 -30 Q16 -22 26 -24 Q28 12 0 30 Q-28 12 -26 -24 Q-16 -22 0 -30Z" fill="#a5d8ff" ${IK}/><path d="M0 -12 l4 9 l10 1 l-8 6 l3 10 l-9 -6 l-9 6 l3 -10 l-8 -6 l10 -1Z" fill="#ffe066" ${IK}/>`,
+ wand:`<path d="M-22 28 L6 -4" stroke="#2b2b2b" stroke-width="9" stroke-linecap="round"/><path d="M-22 28 L6 -4" stroke="#b197fc" stroke-width="4" stroke-linecap="round"/><path d="M14 -30 l5 11 l12 1 l-9 8 l3 12 l-11 -7 l-11 7 l3 -12 l-9 -8 l12 -1Z" fill="#ffe066" ${IK}/><path d="M-30 -12 l3 0 M-28.5 -13.5 l0 3 M28 14 l4 0 M30 12 l0 4" ${IK}/>`,
+ cape:`<path d="M-16 -26 Q0 -20 16 -26 L30 28 Q0 20 -30 28Z" fill="#ff8787" ${IK}/><path d="M-18 -26 Q0 -16 18 -26" fill="none" ${IK}/><circle cy="-22" r="4" fill="#ffe066" ${IK}/>`,
+ wings:`<path d="M-4 0 C-24 -30 -40 -16 -34 -4 C-42 8 -26 22 -4 8Z" fill="#fff" ${IK}/><path d="M4 0 C24 -30 40 -16 34 -4 C42 8 26 22 4 8Z" fill="#fff" ${IK}/><path d="M-26 -4 Q-16 -2 -10 2 M26 -4 Q16 -2 10 2" fill="none" ${IK}/>`,
+ crown:`<path d="M-26 14 L-28 -16 L-14 -2 L0 -22 L14 -2 L28 -16 L26 14Z" fill="#ffe066" ${IK}/><path d="M-26 14 L26 14 L26 22 L-26 22Z" fill="#ffd43b" ${IK}/><circle cy="6" r="4.5" fill="#ff8fab" ${IK}/><circle cx="-14" cy="8" r="3" fill="#a5d8ff" ${IK}/><circle cx="14" cy="8" r="3" fill="#a5d8ff" ${IK}/>`};
+const itemIcon=id=>`<svg viewBox="-38 -38 76 76" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${ITEM_ART[id]||''}</svg>`;
+const put=(id,x,y,s,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${ITEM_ART[id]||''}</g>`;
+
+function petSVG(p,eq={},lv=1,o={}){
+ const K='#2b2b2b',c=p.color,l=shade(c,.55),ht={round:70,drop:58,bean:66}[p.body]||70,sp={round:1,drop:.62,bean:.85}[p.body]||1,ey=p.body==='drop'?130:118;
+ const it=id=>ITEMS.find(i=>i.id===id),st=`stroke="${K}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"`;let g='';
+ if(lv>=9)g+=`<g fill="#ffe066" ${st}><path d="M22 60 l5 -12 l5 12 l12 5 l-12 5 l-5 12 l-5 -12 l-12 -5z"/><path d="M176 40 l4 -9 l4 9 l9 4 l-9 4 l-4 9 l-4 -9 l-9 -4z"/></g>`;
+ if(lv>=4)g+=`<g fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"><path d="M18 120 l-12 -4 M16 140 l-12 4 M182 120 l12 -4 M184 140 l12 4"/></g>`;
+ if(eq.back==='cape')g+=`<path d="M62 ${ht+44} Q100 ${ht+30} 138 ${ht+44} L170 190 Q100 178 30 190Z" fill="#ff8787" ${st}/>`;
+ if(eq.back==='wings')g+=`<g fill="#fff" ${st}><path d="M58 112 C30 80 6 92 12 110 C0 120 18 138 52 132Z"/><path d="M142 112 C170 80 194 92 188 110 C200 120 182 138 148 132Z"/></g>`;
+ g+={ball:`<circle cx="164" cy="152" r="16" fill="${l}" ${st}/>`,curl:`<path d="M148 160 C176 166 184 138 168 130 C155 124 148 140 160 145" fill="none" stroke="${K}" stroke-width="12" stroke-linecap="round"/><path d="M148 160 C176 166 184 138 168 130 C155 124 148 140 160 145" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`,leaf:`<path d="M148 152 C168 122 196 130 192 104 C168 106 148 122 148 152Z" fill="#b2f2bb" ${st}/><path d="M152 146 L184 112" stroke="${K}" stroke-width="2"/>`,zig:`<path d="M150 150 L172 140 L162 128 L186 116 L176 140 L190 136" fill="none" stroke="${K}" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 150 L172 140 L162 128 L186 116 L176 140 L190 136" fill="none" stroke="${l}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>`}[p.tail]||'';
+ const L=x=>100-x*sp,R=x=>100+x*sp;
+ g+={cat:`<path d="M${L(40)} ${ht+24} L${L(32)} ${ht-26} L${L(8)} ${ht+6}Z" fill="${c}" ${st}/><path d="M${R(40)} ${ht+24} L${R(32)} ${ht-26} L${R(8)} ${ht+6}Z" fill="${c}" ${st}/><path d="M${L(31)} ${ht+8} L${L(29)} ${ht-10} L${L(19)} ${ht+4}Z" fill="#ffc9d6"/><path d="M${R(31)} ${ht+8} L${R(29)} ${ht-10} L${R(19)} ${ht+4}Z" fill="#ffc9d6"/>`,
+  bunny:`<ellipse cx="${L(24)}" cy="${ht-16}" rx="13" ry="33" fill="${c}" ${st} transform="rotate(-14 ${L(24)} ${ht-16})"/><ellipse cx="${R(24)}" cy="${ht-16}" rx="13" ry="33" fill="${c}" ${st} transform="rotate(14 ${R(24)} ${ht-16})"/><ellipse cx="${L(24)}" cy="${ht-14}" rx="5" ry="20" fill="#ffc9d6" transform="rotate(-14 ${L(24)} ${ht-14})"/><ellipse cx="${R(24)}" cy="${ht-14}" rx="5" ry="20" fill="#ffc9d6" transform="rotate(14 ${R(24)} ${ht-14})"/>`,
+  horn:`<path d="M100 ${ht+8} L96 ${ht-26} L112 ${ht+4}Z" fill="#fff3bf" ${st}/>`,
+  leaf:`<path d="M100 ${ht+6} Q98 ${ht-6} 101 ${ht-16}" stroke="${K}" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M101 ${ht-16} C110 ${ht-44} 142 ${ht-42} 140 ${ht-30} C134 ${ht-12} 112 ${ht-10} 101 ${ht-16}Z" fill="#b2f2bb" ${st}/>`,
+  round:`<circle cx="${L(36)}" cy="${ht+4}" r="15" fill="${c}" ${st}/><circle cx="${R(36)}" cy="${ht+4}" r="15" fill="${c}" ${st}/><circle cx="${L(36)}" cy="${ht+5}" r="7" fill="#ffc9d6"/><circle cx="${R(36)}" cy="${ht+5}" r="7" fill="#ffc9d6"/>`}[p.ears]||'';
+ g+={round:`<ellipse cx="100" cy="126" rx="62" ry="55" fill="${c}" ${st}/>`,drop:`<path d="M100 52 C130 86 166 106 160 142 C155 172 130 181 100 181 C70 181 45 172 40 142 C34 106 70 86 100 52Z" fill="${c}" ${st}/>`,bean:`<rect x="48" y="66" width="104" height="115" rx="50" fill="${c}" ${st}/>`}[p.body]||'';
+ g+=`<ellipse cx="100" cy="154" rx="32" ry="20" fill="${l}"/><path d="M64 178 q8 8 20 2 M116 180 q12 6 20 -2" fill="none" stroke="${K}" stroke-width="3.4" stroke-linecap="round"/>`;
+ const eye=x=>({dot:`<ellipse cx="${x}" cy="${ey}" rx="6" ry="8" fill="${K}"/><circle cx="${x+2}" cy="${ey-3}" r="2.2" fill="#fff"/>`,happy:`<path d="M${x-9} ${ey+3} Q${x} ${ey-8} ${x+9} ${ey+3}" stroke="${K}" stroke-width="4" fill="none" stroke-linecap="round"/>`,sparkle:`<ellipse cx="${x}" cy="${ey}" rx="10" ry="12" fill="${K}"/><circle cx="${x+3}" cy="${ey-5}" r="4" fill="#fff"/><circle cx="${x-3}" cy="${ey+5}" r="1.8" fill="#fff"/>`,sleepy:`<path d="M${x-9} ${ey} L${x+9} ${ey}" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`,grumpy:`<path d="M${x-10} ${ey-12} L${x+8} ${ey-6}" transform="${x>100?`scale(-1 1) translate(${-2*x} 0)`:''}" stroke="${K}" stroke-width="4" stroke-linecap="round"/><ellipse cx="${x}" cy="${ey+2}" rx="5" ry="6" fill="${K}"/>`}[p.eyes]||'');
+ const mouth=p.mouth==='o'?`<ellipse cx="100" cy="${ey+20}" rx="7" ry="8" fill="#ff8787" ${st}/>`:p.mouth==='grin'?`<path d="M88 ${ey+14} Q100 ${ey+30} 112 ${ey+14}Z" fill="#ff8787" ${st}/>`:`<path d="M92 ${ey+16} Q96 ${ey+21} 100 ${ey+16} Q104 ${ey+21} 108 ${ey+16}" stroke="${K}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+ g+=eye(80)+eye(120)+`<g stroke="#ff6b81" stroke-width="2.4" stroke-linecap="round"><path d="M56 ${ey+20} l5 -7 M63 ${ey+20} l5 -7 M70 ${ey+20} l5 -7 M130 ${ey+20} l5 -7 M137 ${ey+20} l5 -7 M144 ${ey+20} l5 -7"/></g>`+mouth;
+ if(eq.neck)g+=put(eq.neck,100,ey+46,1.25);
+ if(eq.face)g+=put(eq.face,100,ey,1.4);
+ if(eq.head)g+=put(eq.head,eq.head==='bow'?L(30):100,eq.head==='bow'?ht+8:ht-(eq.head==='tophat'?12:6),eq.head==='bow'?1.05:1.3,eq.head==='bow'?-18:0);
+ if(eq.back==='bag')g+=put('bag',168,146,1);
+ if(eq.hand)g+=put(eq.hand,30,150,1.15);
+ if(o.prop)g+=E(34,160,48,o.prop);
+ if(o.flip)g=`<g transform="translate(200 0) scale(-1 1)">${g}</g>`;
+ return `<svg viewBox="-12 -14 224 214" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${o.label||'我的夥伴'}">${g}</svg>`;
+}
+/* 各課守護獸（原創） */
+const GUARD={g0:{body:'bean',color:'#ffe066',ears:'horn',eyes:'dot',tail:'none',mouth:'o',prop:'🔢'},g1:{body:'round',color:'#ffc078',ears:'round',eyes:'happy',tail:'ball',mouth:'grin',prop:'👏'},g2:{body:'drop',color:'#b197fc',ears:'none',eyes:'dot',tail:'curl',mouth:'o',prop:'🍬'},g3:{body:'round',color:'#74c0fc',ears:'leaf',eyes:'sleepy',tail:'zig',prop:'🐦'},g4:{body:'bean',color:'#8ce99a',ears:'round',eyes:'grumpy',tail:'none',mouth:'grin',prop:'🔍'},g5:{body:'drop',color:'#ffa8a8',ears:'cat',eyes:'grumpy',tail:'ball',prop:'🚪'},g6:{body:'round',color:'#fff3bf',ears:'bunny',eyes:'sparkle',tail:'leaf',mouth:'o',prop:'🌼'}};
+const guardSVG=(L,flip=true)=>petSVG(GUARD[L.id]||GUARD.g0,{},1,{prop:(GUARD[L.id]||GUARD.g0).prop,flip,label:L.name+'守護獸'});
+
+/* 手繪小圖（地圖裝飾） */
+const DK='stroke="#2b2b2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const DOO={
+ flower:`<svg viewBox="0 0 60 70"><path d="M30 40 Q28 54 30 66" fill="none" ${DK}/><path d="M30 58 Q20 50 14 56 Q22 62 30 60" fill="#b2f2bb" ${DK}/>${[0,72,144,216,288].map(a=>`<ellipse cx="30" cy="12" rx="8" ry="11" fill="#ffc9d6" ${DK} transform="rotate(${a} 30 24)"/>`).join('')}<circle cx="30" cy="24" r="7" fill="#ffe066" ${DK}/></svg>`,
+ flower2:`<svg viewBox="0 0 60 70"><path d="M30 38 Q32 52 30 66" fill="none" ${DK}/><path d="M30 56 Q40 48 46 54 Q38 60 30 58" fill="#b2f2bb" ${DK}/>${[0,60,120,180,240,300].map(a=>`<circle cx="30" cy="13" r="8" fill="#a5d8ff" ${DK} transform="rotate(${a} 30 24)"/>`).join('')}<circle cx="30" cy="24" r="7" fill="#fff" ${DK}/></svg>`,
+ sprout:`<svg viewBox="0 0 60 60"><path d="M30 54 Q30 40 30 30" fill="none" ${DK}/><path d="M30 32 Q14 34 8 20 Q24 14 30 32Z" fill="#b2f2bb" ${DK}/><path d="M30 28 Q40 10 54 14 Q50 30 30 28Z" fill="#8ce99a" ${DK}/><path d="M16 56 Q30 50 44 56" fill="none" ${DK}/></svg>`,
+ shroom:`<svg viewBox="0 0 60 60"><path d="M22 34 L20 54 Q30 58 40 54 L38 34Z" fill="#fff" ${DK}/><path d="M6 34 Q8 6 30 6 Q52 6 54 34 Z" fill="#ff8787" ${DK}/><circle cx="20" cy="20" r="4.5" fill="#fff" ${DK}/><circle cx="36" cy="14" r="3.5" fill="#fff" ${DK}/><circle cx="42" cy="26" r="4" fill="#fff" ${DK}/><circle cx="27" cy="44" r="1.6" fill="#2b2b2b"/><circle cx="34" cy="44" r="1.6" fill="#2b2b2b"/></svg>`,
+ fly:`<svg viewBox="0 0 64 54"><path d="M32 16 Q14 0 6 12 Q2 26 30 26Z" fill="#ffe066" ${DK}/><path d="M32 16 Q50 0 58 12 Q62 26 34 26Z" fill="#ffe066" ${DK}/><path d="M30 28 Q14 30 14 42 Q24 48 31 32Z" fill="#ffc9d6" ${DK}/><path d="M34 28 Q50 30 50 42 Q40 48 33 32Z" fill="#ffc9d6" ${DK}/><ellipse cx="32" cy="28" rx="3.5" ry="14" fill="#2b2b2b"/><path d="M30 14 Q26 6 22 6 M34 14 Q38 6 42 6" fill="none" ${DK}/></svg>`,
+ bush:`<svg viewBox="0 0 70 56"><path d="M8 50 Q2 36 14 30 Q12 14 28 14 Q34 2 46 10 Q60 10 58 26 Q70 34 62 50Z" fill="#b2f2bb" ${DK}/><path d="M24 34 q4 -4 8 0 M40 28 q4 -4 8 0" fill="none" ${DK}/><circle cx="20" cy="42" r="3" fill="#ff8787" ${DK}/><circle cx="48" cy="42" r="3" fill="#ff8787" ${DK}/></svg>`};
+
+/* ===== 畫面 ===== */
+let view=S.created?'map':'create',houseTab='shop',B=null,resetArm=false;
+const cleared=i=>(S.lv[LV[i].id]||{}).clears>0;
+const lvl=()=>1+LV.filter((_,i)=>cleared(i)).length;
+function renderTop(){
+ const nav=view==='create'?'':`<nav class="nav"><button class="${view==='map'?'on':''}" data-act="map">地圖</button><button class="${view==='house'?'on':''}" data-act="house">夥伴小屋</button><button data-act="voice" aria-label="開關聲音">${S.voice?'🔊':'🔇'}</button></nav>`;
+ $('#top').innerHTML=`<div class="me">${petSVG(S.pet,S.equip,lvl())}<span>${esc(S.name||'我的夥伴')}<small>Lv.${lvl()}</small></span></div><div class="pts">點數 ${S.pts}</div>${nav}`;
+}
+function mapHTML(){
+ const R=[{name:'國字森林',sub:'第一冊',from:0,to:LV.length,bg:'#f4fce3',deco:['sprout','shroom','flower','fly','flower2','bush']}];
+ const X=[50,76,50,24];let y=0,n=0,h='',bands='',pts=[],deco='';
+ const next=LV.findIndex((_,i)=>!cleared(i));
+ for(const r of R){const top=y;y+=86;
+  for(let i=r.from;i<r.to;i++){const x=X[n%4],cy=y+60,dn=cleared(i),L=LV[i],ck=dn?`<span class="ck">★${S.lv[L.id].clears>1?'×'+S.lv[L.id].clears:''}</span>`:'';
+   pts.push([x,cy]);
+   h+=`<button class="node ${dn?'done':''}" style="left:${x}%;top:${cy}px" data-act="play" data-i="${i}" aria-label="${esc(L.no+' '+L.name)}">${guardSVG(L,false)}${ck}<span class="lbl"><b>${esc(L.no)}</b>${Z(L.name)}</span></button>`;
+   const dx=x===50?[14,86]:[100-x];for(const q of dx)deco+=`<span class="deco" style="left:${q}%;top:${cy+((i%2)?-20:20)}px">${DOO[r.deco[(i+q)%6]]}</span>`;
+   if(i===next)h+=`<div class="walker" style="left:calc(${x}% ${x>50?'-':'+'} 82px);top:${cy-6}px">${petSVG(S.pet,S.equip,lvl())}</div>`;
+   y+=165;n++}
+  y+=16;bands+=`<div class="band" style="top:${top}px;height:${y-top}px;background:${r.bg}"></div><div class="banner" style="top:${top+16}px">${r.name}<small>${r.sub}</small></div>`;y+=22}
+ let d=`M${pts[0][0]} ${pts[0][1]}`;for(let k=1;k<pts.length;k++){const [a,b]=pts[k-1],[c,e]=pts[k],m=(e-b)/2;d+=` C${a} ${b+m} ${c} ${e-m} ${c} ${e}`}
+ return `<h1>字字探險地圖</h1><p class="sub">點一個關卡開始冒險！答對題目就能收服課文守護獸，賺點數幫夥伴換裝備。</p>
+ <div class="map" style="height:${y}px">${bands}<svg class="path" viewBox="0 0 100 ${y}" preserveAspectRatio="none"><path d="${d}" vector-effect="non-scaling-stroke"/></svg>${deco}${h}</div>`;
+}
+const cur=()=>B.stages[B.si].qs[B.qi];
+function prepQ(){const q=cur();B.miss=0;B.lock=false;
+ if(q.t==='order'){let p;do{p=shuffle(q.words.map((w,k)=>({w,k})))}while(q.words.length>1&&p.every((x,k)=>x.k===k));B.pool=p;B.got=0}
+ else{B.opts=shuffle(q.opts.map((o,k)=>({o,k})));B.bad=new Set()}
+ if(q.say)setTimeout(()=>speak(q.say),300)}
+function startLevel(i){const L=LV[i];const stages=(L.sz.length?[{title:'生字小達人',qs:genS1(L)}]:[]).concat(L.stages.map(s=>({title:s.title,qs:s.qs})));
+ B={i,L,stages,si:0,qi:0,total:stages.reduce((a,s)=>a+s.qs.length,0),done:0,earned:0};view='battle';prepQ();render();scrollTo(0,0)}
+function battleHTML(){const L=B.L,q=cur(),hp=Math.max(0,1-B.done/B.total);
+ const body=q.t==='order'?`<div class="line">${q.words.map((w,k)=>`<span class="slot ${k<B.got?'f':''}">${k<B.got?Z(w):''}</span>`).join('')}</div><div class="opts">${B.pool.map(({w,k})=>`<button class="opt ${w.length>2?'long':''} ${k<B.got?'used':''}" data-act="tile" data-k="${k}" ${k<B.got?'disabled':''}>${Z(w)}</button>`).join('')}</div>`
+ :`<div class="opts">${B.opts.map(({o,k})=>`<button class="opt ${o.length>2?'long':''} ${B.bad.has(k)?'no':''}" data-act="ans" data-k="${k}" ${B.bad.has(k)?'disabled':''}>${q.nz?esc(o):Z(o)}</button>`).join('')}</div>`;
+ return `<div class="bh"><button class="back" data-act="map">← 地圖</button><div><b>${esc(L.no)}</b>${Z(L.name)}</div></div>
+ <div class="arena" id="arena"><div class="hpbox">${esc(L.name)}守護獸<div class="hpbar"><i style="width:${hp*100}%"></i></div></div>
+ <div class="foe" id="foe"><div class="em">${guardSVG(L)}</div><div class="plat"></div><span class="doo d1">！？</span></div>
+ <div class="mine" id="mine">${petSVG(S.pet,S.equip,lvl())}<span class="doo d2">♪</span></div><div class="mybox">${esc(S.name)} Lv.${lvl()}</div></div>
+ <div class="q"><div class="stg">${B.stages.map((s,k)=>`<span class="${k<B.si?'d':k===B.si?'c':''}">${k<B.si?'★':'☆'} 第${k+1}小關 ${esc(s.title)}</span>`).join('')}</div>
+ <div class="qp">${q.say?'<button class="say" data-act="say" aria-label="再聽一次">🔊</button>':''}<span>${Z(q.p)}</span></div>
+ ${q.zy?`<div class="show zyo">${esc(q.zy)}</div>`:q.show?`<div class="show">${Z(q.show)}</div>`:''}${body}<div class="qn">第 ${B.done+1} 題，共 ${B.total} 題</div></div>`}
+function correct(){if(B.lock)return;B.lock=true;B.done++;const gain=10+(B.miss?2:0);S.pts+=gain;B.earned+=gain;save();tone([660,880,1320]);
+ const a=$('#arena'),m=$('#mine'),f=$('#foe'),T=TYPES[S.pet.type]||TYPES['星'];
+ m.classList.remove('jump');void m.offsetWidth;m.classList.add('jump');
+ const s=document.createElement('span');s.className='shot';s.textContent=T[0];a.append(s);
+ setTimeout(()=>{s.remove();f.classList.add('hit');$('.hpbar i').style.width=Math.max(0,1-B.done/B.total)*100+'%';if(B.done>=B.total)f.classList.add('caught')},520);
+ const fx=document.createElement('div');fx.className='fx';fx.textContent=`${T[1]}！ +${gain}${B.miss?'（不放棄）':''}`;a.append(fx);setTimeout(()=>fx.remove(),1200);
+ renderTop();setTimeout(next,1300)}
+function wrong(btn){B.miss++;tone([300,220],.15);if(btn){btn.classList.remove('no');void btn.offsetWidth;btn.classList.add('no')}}
+function next(){B.qi++;
+ if(B.qi<B.stages[B.si].qs.length){prepQ();render();return}
+ S.pts+=10;B.earned+=10;B.si++;B.qi=0;save();
+ if(B.si>=B.stages.length){levelClear();return}
+ overlay(`<div class="star">★</div><h2>第 ${B.si} 小關過關！</h2><p>獲得過關獎勵 +10 點</p><div class="btns"><button class="go" data-act="cont">下一小關</button></div>`);tone([523,659,784]);}
+function levelClear(){const L=B.L,rec=S.lv[L.id]||{clears:0},first=!rec.clears,before=lvl();rec.clears++;S.lv[L.id]=rec;const bonus=first?30:10;S.pts+=bonus;B.earned+=bonus;save();renderTop();
+ const up=lvl()>before,evo=(before<4&&lvl()>=4)||(before<9&&lvl()>=9);
+ overlay(`${petSVG(S.pet,S.equip,lvl())}<h2>收服成功！</h2><p>${first?`拿到「${esc(L.name)}」徽章 ${L.icon}<br>`:''}這一關一共賺到 <b>${B.earned}</b> 點${up?`<br>${esc(S.name)} 升到 Lv.${lvl()}！${evo?'身上出現了閃亮光環 ✨':''}`:''}</p><div class="btns"><button class="go" data-act="house">去換裝備</button><button class="go w" data-act="again">再玩一次</button><button class="go b" data-act="map">回地圖</button></div>`);
+ tone([523,659,784,1046,1318],.14);}
+function overlay(h){closeOv();const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="box" role="dialog">${h}</div>`;document.body.append(o)}
+function closeOv(){document.querySelectorAll('.ov').forEach(x=>x.remove())}
+function designHTML(){const P=S.pet,row=(lab,k,arr)=>`<div class="row"><div class="rl">${Z(lab)}</div><div class="chips">${arr.map(([v,t])=>`<button class="chip ${(P[k]||{mouth:'smile'}[k])===v?'on':''}" data-act="set" data-k="${k}" data-v="${v}">${Z(t)}</button>`).join('')}</div></div>`;
+ return `<div class="row"><div class="rl">${Z('名字')}</div><div class="hint">${Z('幫夥伴取一個名字')}</div><input id="nm" maxlength="8" value="${esc(S.name)}" autocomplete="off" aria-label="夥伴的名字"></div>
+ ${row('身體','body',[['round','圓滾滾'],['drop','水滴'],['bean','豆豆']])}
+ <div class="row"><div class="rl">${Z('顏色')}</div><div class="chips">${COLORS.map(c=>`<button class="sw ${P.color===c?'on':''}" style="background:${c}" data-act="set" data-k="color" data-v="${c}" aria-label="選這個顏色"></button>`).join('')}</div></div>
+ ${row('頭上','ears',[['cat','尖耳朵'],['bunny','長耳朵'],['horn','小角角'],['leaf','小葉子'],['round','圓耳朵'],['none','什麼都沒有']])}
+ ${row('眼睛','eyes',[['sparkle','亮晶晶'],['dot','圓圓'],['happy','笑瞇瞇'],['sleepy','睏睏'],['grumpy','不服氣']])}
+ ${row('嘴巴','mouth',[['smile','ω 嘴'],['o','o 嘴'],['grin','大笑']])}
+ ${row('尾巴','tail',[['ball','毛球'],['curl','捲捲'],['leaf','葉子'],['zig','閃閃'],['none','沒有']])}
+ ${row('屬性（答對時的招式）','type',Object.entries(TYPES).map(([k,v])=>[k,`${v[0]} ${k}・${v[1]}`]))}`}
+const pvHTML=()=>`<div class="pv">${petSVG(S.pet,S.equip,lvl())}<div class="pn" id="pvn">${S.name?esc(S.name):Z('我的夥伴')}</div><div class="pt">Lv.${lvl()}・${(TYPES[S.pet.type]||TYPES['星'])[0]} ${Z(S.pet.type+'屬性')}</div></div>`;
+function createHTML(){return `<h1>${Z('設計你的冒險夥伴')}</h1><p class="sub">${Z('牠會陪你一起闖關。答對題目賺點數，就能幫牠換新裝備！')}</p><div class="house">${pvHTML()}<div>${designHTML()}<button class="go" data-act="made">${Z('出發去冒險！')}</button></div></div>`}
+function shopHTML(){return Object.entries(SLOTS).map(([s,lab])=>`<div class="slotname">${lab}</div><div class="items">${ITEMS.filter(i=>i.slot===s).map(it=>{const own=S.owned.includes(it.id),on=S.equip[it.slot]===it.id;
+ const b=on?`<button class="off" data-act="off" data-id="${it.id}">脫下來</button>`:own?`<button class="wear" data-act="wear" data-id="${it.id}">穿上</button>`:S.pts>=it.cost?`<button data-act="buy" data-id="${it.id}">用 ${it.cost} 點換</button>`:`<button class="dim" disabled>還差 ${it.cost-S.pts} 點</button>`;
+ return `<div class="item ${on?'on':''}"><div class="ic">${itemIcon(it.id)}</div><div class="nm">${it.name}</div>${b}</div>`}).join('')}</div>`).join('')}
+function houseHTML(){return `<h1>夥伴小屋</h1><p class="sub">用闖關賺到的點數換裝備，也可以隨時幫夥伴改造型。</p><div class="house">${pvHTML()}<div><div class="tabs"><button class="${houseTab==='shop'?'on':''}" data-act="tab" data-t="shop">裝備店</button><button class="${houseTab==='design'?'on':''}" data-act="tab" data-t="design">改造夥伴</button></div>${houseTab==='shop'?shopHTML():designHTML()}</div></div>
+ <details class="parent"><summary>家長區</summary><p>・所有關卡都已開放，可以直接從孩子目前上到的課開始。<br>・題目使用康軒 115 學年度一上第一冊各課的生字與語詞，國字都附上注音。<br>・每題答對 +10 點，答錯不扣分；答錯後再答對多給 2 點「不放棄」獎勵；每過一小關 +10，第一次收服守護獸 +30。<br>・進度會自動存檔，並在這個帳號登入的裝置間同步。</p><button class="${resetArm?'sure':''}" data-act="reset">${resetArm?'確定要清除全部進度嗎？再按一次':'清除進度重新開始'}</button></details>`}
+function render(){renderTop();const a=$('#app');a.innerHTML=view==='map'?mapHTML():view==='battle'?battleHTML():view==='house'?houseHTML():createHTML()}
+function go(v){closeOv();view=v;resetArm=false;render();scrollTo(0,0)}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+ if(a==='map')go('map');else if(a==='house')go('house');
+ else if(a==='voice'){S.voice=!S.voice;save();if(!S.voice)try{speechSynthesis.cancel();TTS&&TTS.stop()}catch(x){};renderTop()}
+ else if(a==='play')startLevel(+b.dataset.i);
+ else if(a==='say')speak(cur().say);
+ else if(a==='ans'){if(B.lock)return;const k=+b.dataset.k;if(k===0){b.classList.add('ok');correct()}else{B.bad.add(k);b.disabled=true;wrong(b)}}
+ else if(a==='tile'){if(B.lock)return;const k=+b.dataset.k,q=cur();if(k===B.got){B.got++;tone([700],.08);if(B.got>=q.words.length){render();correct()}else render()}else wrong(b)}
+ else if(a==='cont'){closeOv();prepQ();render()}
+ else if(a==='again'){closeOv();startLevel(B.i)}
+ else if(a==='tab'){houseTab=b.dataset.t;render()}
+ else if(a==='set'){S.pet[b.dataset.k]=b.dataset.v;save();render()}
+ else if(a==='made'){if(!S.name.trim())S.name='小夥伴';S.created=true;save();go('map')}
+ else if(a==='buy'){const it=ITEMS.find(i=>i.id===id);if(!it||S.pts<it.cost)return;S.pts-=it.cost;S.owned.push(id);S.equip[it.slot]=id;save();tone([523,659,784,1046]);render()}
+ else if(a==='wear'){const it=ITEMS.find(i=>i.id===id);S.equip[it.slot]=id;save();tone([784,1046]);render()}
+ else if(a==='off'){const it=ITEMS.find(i=>i.id===id);delete S.equip[it.slot];save();render()}
+ else if(a==='reset'){if(!resetArm){resetArm=true;render()}else{S=fresh();resetArm=false;save();go('create')}}
+});
+document.addEventListener('input',e=>{if(e.target.id==='nm'){S.name=e.target.value.slice(0,8);save();const n=$('#pvn');if(n)n.innerHTML=S.name?esc(S.name):Z('我的夥伴');renderTop()}});
+render();cloud();
+}
+</script>
+</body>
+</html>
