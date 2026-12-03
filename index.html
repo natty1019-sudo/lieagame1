@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>字字探險隊</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="字字探險隊">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffe066">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -133,6 +141,13 @@ h1 .zc .bp{font-size:.3em}
 .parent{margin-top:28px;background:#fff;border-radius:20px;padding:12px 18px;font-size:16px;color:#444;border:2.5px solid var(--k)}
 .parent summary{font-weight:900;cursor:pointer;min-height:36px;color:var(--k)}
 .parent button{background:#fff;border:2.5px solid #e03131;color:#e03131;border-radius:12px;padding:8px 14px;font-weight:700;min-height:44px}
+.parent h3{font-size:18px;margin:14px 0 4px;color:var(--k)}
+.bk{border-bottom:2px dashed #ccc;padding-bottom:10px}
+.bkr{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0}
+.parent .pb{border-color:var(--k);color:var(--k);background:var(--b)}
+.parent .pb.sure{background:#e03131;color:#fff;border-color:#e03131}
+.parent textarea{width:100%;font:14px/1.4 ui-monospace,monospace;padding:8px;border:2.5px solid var(--k);border-radius:12px;resize:vertical;word-break:break-all}
+.bkm{font-weight:700;color:#2b8a3e}
 .parent button.sure{background:#e03131;color:#fff}
 /* 注音（直排在字右側） */
 .zc{display:inline-flex;align-items:center;vertical-align:middle;margin:0 .03em}
@@ -295,6 +310,10 @@ const DOO={
  bush:`<svg viewBox="0 0 70 56"><path d="M8 50 Q2 36 14 30 Q12 14 28 14 Q34 2 46 10 Q60 10 58 26 Q70 34 62 50Z" fill="#b2f2bb" ${DK}/><path d="M24 34 q4 -4 8 0 M40 28 q4 -4 8 0" fill="none" ${DK}/><circle cx="20" cy="42" r="3" fill="#ff8787" ${DK}/><circle cx="48" cy="42" r="3" fill="#ff8787" ${DK}/></svg>`};
 
 /* ===== 畫面 ===== */
+let parentOpen=false,bkCode='',bkCopied=false,bkIn='',bkMsg='',rsArm=false;
+const PFX='LEIA1-';
+const enc=o=>PFX+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec=t=>{t=t.replace(/\s+/g,'');if(!t.startsWith(PFX))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(PFX.length)))));if(!o||typeof o!=='object'||!o.pet||typeof o.pts!=='number')throw 0;return o};
 let view=S.created?'map':'create',houseTab='shop',B=null,resetArm=false;
 const cleared=i=>(S.lv[LV[i].id]||{}).clears>0;
 const lvl=()=>1+LV.filter((_,i)=>cleared(i)).length;
@@ -369,9 +388,20 @@ function shopHTML(){return Object.entries(SLOTS).map(([s,lab])=>`<div class="slo
  const b=on?`<button class="off" data-act="off" data-id="${it.id}">脫下來</button>`:own?`<button class="wear" data-act="wear" data-id="${it.id}">穿上</button>`:S.pts>=it.cost?`<button data-act="buy" data-id="${it.id}">用 ${it.cost} 點換</button>`:`<button class="dim" disabled>還差 ${it.cost-S.pts} 點</button>`;
  return `<div class="item ${on?'on':''}"><div class="ic">${itemIcon(it.id)}</div><div class="nm">${it.name}</div>${b}</div>`}).join('')}</div>`).join('')}
 function houseHTML(){return `<h1>夥伴小屋</h1><p class="sub">用闖關賺到的點數換裝備，也可以隨時幫夥伴改造型。</p><div class="house">${pvHTML()}<div><div class="tabs"><button class="${houseTab==='shop'?'on':''}" data-act="tab" data-t="shop">裝備店</button><button class="${houseTab==='design'?'on':''}" data-act="tab" data-t="design">改造夥伴</button></div>${houseTab==='shop'?shopHTML():designHTML()}</div></div>
- <details class="parent"><summary>家長區</summary><p>・所有關卡都已開放，可以直接從孩子目前上到的課開始。<br>・題目使用康軒 115 學年度一上第一冊各課的生字與語詞，國字都附上注音。<br>・每題答對 +10 點，答錯不扣分；答錯後再答對多給 2 點「不放棄」獎勵；每過一小關 +10，第一次收服守護獸 +30。<br>・進度會自動存檔，並在這個帳號登入的裝置間同步。</p><button class="${resetArm?'sure':''}" data-act="reset">${resetArm?'確定要清除全部進度嗎？再按一次':'清除進度重新開始'}</button></details>`}
+ <details class="parent" ${parentOpen?'open':''}><summary data-act="ptoggle">家長區</summary>
+ <div class="bk"><h3>備份進度</h3>
+ <p>進度只存在這台裝置裡。建議每週備份一次：按「產生備份碼」，再按「複製」，貼到 LINE 記事本或備忘錄存起來。${S.lastBackup?`<br>上次備份：<b>${esc(new Date(S.lastBackup).toLocaleString('zh-TW',{dateStyle:'medium',timeStyle:'short'}))}</b>`:'<br><b>還沒有備份過。</b>'}</p>
+ <div class="bkr"><button class="pb" data-act="bkmake">產生備份碼</button>${bkCode?`<button class="pb" data-act="bkcopy">${bkCopied?'已複製 ✓':'複製'}</button>`:''}</div>
+ ${bkCode?`<textarea id="bkout" readonly rows="3">${esc(bkCode)}</textarea>`:''}
+ <h3>還原進度</h3>
+ <p>把之前存的備份碼貼到下面，按「還原」。這會取代目前裝置上的進度。</p>
+ <textarea id="bkin" rows="3" placeholder="在這裡貼上備份碼">${esc(bkIn)}</textarea>
+ <div class="bkr"><button class="pb ${rsArm?'sure':''}" data-act="bkrestore">${rsArm?'確定要用備份取代目前進度？再按一次':'還原'}</button></div>
+ ${bkMsg?`<p class="bkm">${esc(bkMsg)}</p>`:''}</div>
+ <h3>說明</h3><p>・所有關卡都已開放，可以直接從孩子目前上到的課開始。<br>・題目使用康軒 115 學年度一上第一冊各課的生字與語詞，國字都附上注音。<br>・每題答對 +10 點，答錯不扣分；答錯後再答對多給 2 點「不放棄」獎勵；每過一小關 +10，第一次收服守護獸 +30。<br>・請一律從主畫面的圖示開遊戲，進度才不會被 Safari 清掉。</p>
+ <button class="${resetArm?'sure':''}" data-act="reset">${resetArm?'確定要清除全部進度嗎？再按一次':'清除進度重新開始'}</button></details>`}
 function render(){renderTop();const a=$('#app');a.innerHTML=view==='map'?mapHTML():view==='battle'?battleHTML():view==='house'?houseHTML():createHTML()}
-function go(v){closeOv();view=v;resetArm=false;render();scrollTo(0,0)}
+function go(v){closeOv();view=v;resetArm=false;rsArm=false;parentOpen=false;bkMsg='';bkCode='';render();scrollTo(0,0)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
  if(a==='map')go('map');else if(a==='house')go('house');
@@ -388,9 +418,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='buy'){const it=ITEMS.find(i=>i.id===id);if(!it||S.pts<it.cost)return;S.pts-=it.cost;S.owned.push(id);S.equip[it.slot]=id;save();tone([523,659,784,1046]);render()}
  else if(a==='wear'){const it=ITEMS.find(i=>i.id===id);S.equip[it.slot]=id;save();tone([784,1046]);render()}
  else if(a==='off'){const it=ITEMS.find(i=>i.id===id);delete S.equip[it.slot];save();render()}
+ else if(a==='ptoggle'){e.preventDefault();parentOpen=!parentOpen;render()}
+ else if(a==='bkmake'){S.lastBackup=Date.now();save();bkCode=enc(S);bkCopied=false;bkMsg='';render()}
+ else if(a==='bkcopy'){const done=()=>{bkCopied=true;render()};try{navigator.clipboard.writeText(bkCode).then(done,()=>{const t=$('#bkout');t.select();t.setSelectionRange(0,99999);bkMsg='請長按上面的備份碼，選「拷貝」。';render()})}catch(x){bkMsg='請長按上面的備份碼，選「拷貝」。';render()}}
+ else if(a==='bkrestore'){bkIn=($('#bkin')||{}).value||'';let o;try{o=dec(bkIn)}catch(x){rsArm=false;bkMsg='這串備份碼看不懂，請確認有完整複製（開頭是 LEIA1-）。';render();return}
+  if(!rsArm){rsArm=true;bkMsg=`找到備份：夥伴「${o.name||'未命名'}」，${o.pts} 點。`;render();return}
+  S=Object.assign(fresh(),o);rsArm=false;bkIn='';bkCode='';bkMsg='還原完成！';save();render()}
  else if(a==='reset'){if(!resetArm){resetArm=true;render()}else{S=fresh();resetArm=false;save();go('create')}}
 });
-document.addEventListener('input',e=>{if(e.target.id==='nm'){S.name=e.target.value.slice(0,8);save();const n=$('#pvn');if(n)n.innerHTML=S.name?esc(S.name):Z('我的夥伴');renderTop()}});
+document.addEventListener('input',e=>{if(e.target.id==='bkin'){bkIn=e.target.value;return}if(e.target.id==='nm'){S.name=e.target.value.slice(0,8);save();const n=$('#pvn');if(n)n.innerHTML=S.name?esc(S.name):Z('我的夥伴');renderTop()}});
 render();cloud();
 }
 </script>
