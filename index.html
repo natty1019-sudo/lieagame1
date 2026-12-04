@@ -361,7 +361,7 @@ body{background:var(--paper) linear-gradient(0deg,transparent 0 47px,#e9e1d2 47p
 .st-t b{display:inline-block;background:var(--r);border:2px solid var(--k);border-radius:999px;padding:0 10px;margin-right:6px;font-size:.85em}
 .st-n{display:flex;gap:6px;justify-content:center;margin:4px 0 10px}.st-n i{width:9px;height:9px;border-radius:50%;background:#d9ccb6}.st-n i.on{background:var(--k)}
 .ov .box:has(.story){max-width:640px;width:min(94vw,640px)}
-.tcard{animation:tcw 2.4s ease-in-out infinite;transform-box:fill-box}
+
 @keyframes tcw{0%,100%{opacity:1}50%{opacity:.72}}
 .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:99;background:#2f3e5c;color:#fff;border:3px solid var(--r);border-radius:16px;padding:10px 18px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 6px 0 #0003;animation:pop .4s}
 .toast b{color:var(--r);font-size:18px}
@@ -379,12 +379,27 @@ body{background:var(--paper) linear-gradient(0deg,transparent 0 47px,#e9e1d2 47p
 .st-goal,.goal{display:flex;gap:8px;align-items:flex-start;background:#2f3e5c;color:#fff;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-weight:700;font-size:clamp(15px,2.8vw,17px);line-height:1.45}
 .st-goal b,.goal b{flex:none;background:var(--r);color:var(--k);border-radius:999px;padding:0 9px;font-size:.9em}
 .how{margin-top:8px;padding:6px 16px;font-size:16px}
+
+.tglow{animation:tglow 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes tglow{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.55;transform:scale(1.1)}}
+.tspark{animation:tspark 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes tspark{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
 .opts:not(.pics):not(.tiles) .opt{min-height:0!important;height:auto!important}
 
 /* 視窗內容太長時：可以捲動，按鈕固定在底部 */
 .ov{overflow-y:auto;-webkit-overflow-scrolling:touch}
 .ov .box{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .ov .box>.btns{position:sticky;bottom:-24px;margin-bottom:-24px;padding:12px 0 16px;background:inherit;z-index:2;box-shadow:0 -10px 12px -10px #0003}
+
+.cfb{display:table;margin-top:4px;border:2px solid var(--k);background:var(--r);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;color:var(--k);box-shadow:0 2px 0 var(--sh)}
+.cfile{text-align:left}.cf-h{display:flex;gap:10px;align-items:center;margin-bottom:8px}.cf-h svg{width:54px;height:54px;flex:none}.cf-h small{color:#8b7f6e}.cf-h h2{margin:0;font-size:22px}
+.cf-i{display:flex;gap:10px;align-items:flex-start;border:2px dashed #cdbfa8;border-radius:12px;padding:8px 10px;margin:8px 0;background:#fffdf7}
+.cf-i.on{border:2px solid var(--k);background:#fff8e1}
+.cf-n{flex:none;background:#2f3e5c;color:#fff;border-radius:8px;padding:2px 8px;font-weight:700;font-size:14px}
+.cf-t{font-size:16px;line-height:1.5;font-weight:700}
+.lock{color:#a89a86;font-weight:400;font-size:14px}
+.cf-s{margin:14px 0 4px;font-size:17px}
+.cf-p{margin:0;padding-left:1.2em;line-height:1.6;font-size:15px}.cf-p li{margin:2px 0}
 </style>
 </head>
 <body>
@@ -1284,8 +1299,8 @@ function levelClearA(){const L=B.L,k=B.k,rec=S.lv[L.id]||{clears:0},key=k===1?'c
  tone([523,659,784,1046,1318],.14)}
 function newMedalsHTML(list){if(!list.length)return '';return `<div class="nm-box"><div class="nm-t">獲得新徽章！</div>${list.map(x=>x.lesson?`<div class="nm-i">${lessonMedalSVG(x.lesson,true)}<b>「${esc(x.lesson.case)}」破案徽章</b></div>`:`<div class="nm-i">${cookieSVG(x.m,true)}<b>${esc(x.m.name)}</b>${(()=>{const it=ITEMS.find(i=>i.medal===x.m.id);return it?`<small>獎勵：${esc(it.name)}，到偵探衣櫃免費領取</small>`:''})()}</div>`).join('')}</div>`}
 function medalsHTMLA(){const lm=LV.filter(L=>S.medals['L_'+L.id]).length,am=MEDALS.filter(m=>S.medals[m.id]).length;
- return `<h1>案件簿</h1><p class="sub">每完成一關就蓋一個章。同一個案件的 3 關都完成，就能拿到這個案件的破案徽章。</p>
- <h2 class="street">案件檔案 <small>${lm} / ${LV.length}</small></h2><div class="book">${LV.map((L,i)=>`<div class="brow"><button class="bc" data-act="play" data-i="${i}" aria-label="${esc(L.case)}">${guardSVG(L)}</button><div class="bn"><small>案件 ${esc(L.no)}　${esc(L.name)}</small><b>${esc(L.case)}</b></div><div class="bd">${[1,2,3].map(k=>`<span class="${layerDone(L,k)?'':'gray'}">${dessertSVG(k,1,COL[L.id],true)}</span>`).join('')}</div>${lessonMedalSVG(L,!!S.medals['L_'+L.id])}</div>`).join('')}</div>
+ return `<h1>案件簿</h1><p class="sub">每完成一關就蓋一個章，也會把蒐集到的線索記進「線索筆記」。同一個案件的 3 關都完成，就能拿到破案徽章。</p>
+ <h2 class="street">案件檔案 <small>${lm} / ${LV.length}</small></h2><div class="book">${LV.map((L,i)=>`<div class="brow"><button class="bc" data-act="play" data-i="${i}" aria-label="${esc(L.case)}">${guardSVG(L)}</button><div class="bn"><small>案件 ${esc(L.no)}　${esc(L.name)}</small><b>${esc(L.case)}</b><button class="cfb" data-act="cfile" data-i="${i}">看線索筆記</button></div><div class="bd">${[1,2,3].map(k=>`<span class="${layerDone(L,k)?'':'gray'}">${dessertSVG(k,1,COL[L.id],true)}</span>`).join('')}</div>${lessonMedalSVG(L,!!S.medals['L_'+L.id])}</div>`).join('')}</div>
  <h2 class="street">偵探徽章 <small>${am} / ${MEDALS.length}</small></h2><div class="mg">${MEDALS.map(m=>{const on=!!S.medals[m.id],it=ITEMS.find(i=>i.medal===m.id);return `<div class="md ${on?'on':''}">${cookieSVG(m,on)}<b>${esc(m.name)}</b><small>${esc(m.desc)}</small>${it?`<em>獎勵：${esc(it.name)}</em>`:''}</div>`}).join('')}</div>
  <p class="sub" style="margin-top:18px">一次答對 ${S.st.ok} 題・最多連對 ${S.st.best} 題・辦案 ${S.st.days.length} 天</p>`}
 function designHTML(){const P=S.pet,row=(lab,k,arr)=>`<div class="row"><div class="rl">${lab}</div><div class="chips">${arr.map(([v,t])=>`<button class="chip ${P[k]===v?'on':''}" data-act="set" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
@@ -1302,9 +1317,9 @@ function createHTML(){return `<p class="kick">Welcome, Detective!</p><h1>設計�
    panel = [場景, [[角色, x, 心情]...], 文字, 卡片位置[x,y]（選填）]　角色：me＝小偵探 */
 const STORY={
  s11:{card:'我',goal:'今天放學前，幫皮皮認識新的學校生活、交到朋友，並交出社團報名表。',
-  c1:[['classroom',[['chick',160,'?']],'開學第一天，小雞皮皮站在教室門口，一動也不動。'],['classroom',[['chick',110,'sad'],['me',220]],'皮皮：「我是新同學，誰都不認識，社團報名表也不見了！可是今天放學前一定要交……」'],['classroom',[['me',160,'!']],'你：「別擔心！我們先弄清楚三年級的學校生活，再把報名表找回來。」']],
+  c1:[['classroom',[['chick',160,'?']],'開學第一天，小雞皮皮站在教室門口，一動也不動。',[262,104]],['classroom',[['chick',110,'sad'],['me',220]],'皮皮：「我是新同學，誰都不認識，社團報名表也不見了！可是今天放學前一定要交……」'],['classroom',[['me',160,'!']],'你：「別擔心！我們先弄清楚三年級的學校生活，再把報名表找回來。」']],
   e1:[['classroom',[['chick',110],['me',220]],'線索 1：三年級有新同學、新社團；學校活動有「全校一起參加的」，也有「依興趣選的」。社團就是依興趣選的！']],
-  c2:[['hall',[['hamster',100],['duck',220]],'為了找報名表，你到走廊問同學。',[286,44]],['hall',[['hamster',150,'!']],'倉鼠：「早上朝會時，我看到一張紙被風吹到佈告欄那邊！」']],
+  c2:[['hall',[['hamster',100],['duck',220]],'為了找報名表，你到走廊問同學。'],['hall',[['hamster',150,'!']],'倉鼠：「早上朝會時，我看到一張紙被風吹到佈告欄那邊！」']],
   e2:[['hall',[['me',160]],'線索 2：報名表在佈告欄附近！同學還說，想認識新朋友，最好的方法就是自我介紹。']],
   c3:[['hall',[['chick',100,'?'],['me',220]],'找到報名表了！上面有「畫畫社」和「球類社」，可是皮皮不知道怎麼選，也還沒交到朋友……']],
   truth:['皮皮怎麼做，才能完成今天的任務？','大方自我介紹，選自己有興趣的社團','跟著別人選，都不說話','今天先不交報名表'],
@@ -1312,7 +1327,7 @@ const STORY={
  s12:{card:'在',goal:'在第一節上課前找到嘟嘟的數學功課，並查出功課「消失」的原因。',
   c1:[['classroom',[['hamster',160,'!']],'倉鼠嘟嘟一到學校就大叫：「我的數學功課不見了！」'],['classroom',[['hamster',110,'?'],['me',220]],'嘟嘟：「第一節就要交了！到底跑去哪裡了？」'],['classroom',[['me',160,'!']],'你：「我們先想想，主動學習的人平常是怎麼準備功課的。」']],
   e1:[['classroom',[['me',160]],'線索 1：主動學習的人會按時寫功課，睡前照聯絡簿和課表整理書包。嘟嘟有這樣做嗎？']],
-  c2:[['classroom',[['fox',110],['hamster',220,'sad']],'你去問嘟嘟的同學。'],['classroom',[['fox',160,'!']],'狐狸：「嘟嘟昨天說要先玩遊戲，玩到很晚才睡。」',[40,40]]],
+  c2:[['classroom',[['fox',110],['hamster',220,'sad']],'你去問嘟嘟的同學。'],['classroom',[['fox',160,'!']],'狐狸：「嘟嘟昨天說要先玩遊戲，玩到很晚才睡。」',[42,42]]],
   e2:[['home',[['hamster',160,'sad']],'線索 2：嘟嘟放學後沒有先安排時間，功課可能根本還沒寫完！']],
   c3:[['home',[['me',160,'?']],'嘟嘟的媽媽傳來照片：書桌上有寫了一半的功課，和沒打開的聯絡簿。']],
   truth:['功課為什麼會「消失」？','沒安排好時間，也沒照聯絡簿整理書包','被小偷偷走了','老師把它弄丟了'],
@@ -1322,13 +1337,13 @@ const STORY={
   e1:[['library',[['penguin',160,'happy']],'線索 1：做筆記、聆聽和提問都能幫助學習；圖書館有書籍、電子書和報章雜誌。']],
   c2:[['classroom',[['duck',110]],'小鴨：「我上網查到一些資料，可是看不太懂……」'],['classroom',[['seal',110,'!'],['duck',220]],'海豹：「那我們去訪問自然老師！」']],
   e2:[['classroom',[['me',160]],'線索 2：找答案的方法不只一種，查書、上網、訪問專家都可以。資料快找齊了！']],
-  c3:[['library',[['duck',100,'!'],['seal',220,'!']],'資料都找到了，兩個人卻吵起來：「用我的就好！」',[300,30]]],
+  c3:[['library',[['duck',100,'!'],['seal',220,'!']],'資料都找到了，兩個人卻吵起來：「用我的就好！」',[272,42]]],
   truth:['怎麼做，才能準備好明天的發表？','輪流聆聽想法，把資料整理成筆記','比誰的聲音比較大','只用第一個找到的資料'],
   e3:[['library',[['penguin',230,'happy'],['duck',90],['seal',160]],'兩人合作做出「蝴蝶長大筆記」，發表得到全班的掌聲。企鵝館長笑了笑，好像在計畫什麼……任務完成！']]},
  s21:{card:'書',goal:'查出刺刺在走廊跌倒的原因，讓走廊不再有人受傷。',
   c1:[['hall',[['hedgehog',160,'sad']],'下課時，小刺蝟刺刺在走廊上跌倒，膝蓋擦傷了！'],['hall',[['hedgehog',110,'sad'],['me',220]],'刺刺：「剛剛好像有人從旁邊衝過去……」'],['hall',[['me',160,'!']],'你：「一定要找出原因，不能讓別人也受傷！先看看校園裡有哪些危險。」']],
   e1:[['hall',[['me',160]],'線索 1：在走廊奔跑、由下往上跑溜滑梯都很危險，而且下課也要注意安全。']],
-  c2:[['hall',[['frog',110,'!']],'青蛙：「我看到有人在走廊上比賽跑步！」'],['hall',[['duck',110,'?']],'小鴨：「水池那邊也有人大叫，嚇了我一跳。」',[296,120]]],
+  c2:[['hall',[['frog',110,'!']],'青蛙：「我看到有人在走廊上比賽跑步！」'],['hall',[['duck',110,'?']],'小鴨：「水池那邊也有人大叫，嚇了我一跳。」',[272,120]]],
   e2:[['hall',[['hedgehog',110],['me',220]],'線索 2：護理師說，刺刺是被撞倒的。撞人的同學可能還不知道自己做錯了。']],
   c3:[['hall',[['me',160,'?']],'地上有兩排又快又亂的腳印，一路延伸到走廊盡頭。']],
   truth:['刺刺為什麼會跌倒？','有人在走廊上跑步比快，撞到了她','她自己故意跌倒','因為地板太乾淨'],
@@ -1336,7 +1351,7 @@ const STORY={
  s22:{card:'館',goal:'在下課前，幫班長用班會決定校外教學的地點。',
   c1:[['classroom',[['fox',160,'!']],'班上要決定校外教學去哪裡，下課前一定要決定！'],['classroom',[['fox',110,'sad'],['me',220]],'班長狐狸：「可是大家吵成一團，我不知道班會該怎麼開……」'],['classroom',[['me',160,'!']],'你：「我們先弄清楚，班級自治和班會是怎麼一回事。」']],
   e1:[['classroom',[['me',160]],'線索 1：班級自治就是全班一起管理班上的事，班會是討論的好方法。']],
-  c2:[['classroom',[['sheep',110,'!']],'綿羊：「我想去動物園！」'],['classroom',[['redpanda',110,'!']],'小熊貓：「我想去科學館！還有，我剛想到要換座位……」',[34,120]]],
+  c2:[['classroom',[['sheep',110,'!']],'綿羊：「我想去動物園！」'],['classroom',[['redpanda',110,'!']],'小熊貓：「我想去科學館！還有，我剛想到要換座位……」',[42,120]]],
   e2:[['classroom',[['me',160]],'線索 2：意見要先充分表達再表決；臨時想到的換座位，要放到「臨時動議」。']],
   c3:[['classroom',[['fox',160,'?']],'表決結果出來了：動物園 15 票，科學館 10 票。']],
   truth:['班會該怎麼做出決定？','照表決結果去動物園，也尊重想去科學館的同學','重新再吵一次','班長自己決定去科學館'],
@@ -1344,7 +1359,7 @@ const STORY={
  s31:{card:'鐘',goal:'幫咩咩認出相簿裡的親戚，完成「我們家的新回憶」那一頁。',
   c1:[['home',[['sheep',160,'?']],'綿羊咩咩翻到一本舊相簿，裡面有好多不認識的親戚。'],['home',[['sheep',110,'?'],['me',220]],'咩咩：「老師要我們做家庭介紹，可是我連要叫他們什麼都不知道……」'],['home',[['me',160,'!']],'你：「我們先了解什麼是家庭，再一個一個認出來！」']],
   e1:[['home',[['me',160]],'線索 1：每個家庭的組成都不一樣，家庭成員也可能因為出生、結婚而改變。']],
-  c2:[['home',[['sheep',110],['me',220]],'你陪咩咩去問媽媽。',[150,30]],['home',[['sheep',160,'happy']],'媽媽：「這是媽媽的哥哥，那是爸爸的妹妹喔。」']],
+  c2:[['home',[['sheep',110],['me',220]],'你陪咩咩去問媽媽。',[150,42]],['home',[['sheep',160,'happy']],'媽媽：「這是媽媽的哥哥，那是爸爸的妹妹喔。」']],
   e2:[['home',[['sheep',160]],'線索 2：媽媽的兄弟叫舅舅，爸爸的姐妹叫姑姑。親戚都認出來了！']],
   c3:[['home',[['sheep',110,'?'],['me',220]],'相簿最後一頁是空白的，標題寫著：「我們家的新回憶」。']],
   truth:['空白頁要怎麼完成？','全家一起討論、安排活動，拍下新照片','把相簿丟掉','只放自己一個人的照片'],
@@ -1352,7 +1367,7 @@ const STORY={
  s32:{card:'樓',goal:'幫呱呱畫出一張完整的「家裡的危險地圖」，讓全家都安全。',
   c1:[['kitchen',[['frog',160,'!']],'青蛙呱呱的作業是畫一張「家裡的危險地圖」。'],['kitchen',[['frog',110,'?'],['me',220]],'呱呱：「家裡不是最安全的地方嗎？我不知道要畫什麼……」'],['kitchen',[['me',160,'!']],'你：「我們一個地方、一個地方去找危險！」']],
   e1:[['kitchen',[['me',160]],'線索 1：浴室容易跌倒，廚房容易燒燙傷，陽臺可能墜落。地圖畫好一半了！']],
-  c2:[['home',[['frog',110],['seal',220]],'你們去問社區管理員，看看家外面有沒有危險。'],['home',[['seal',160,'!']],'管理員：「停車場要夠亮、滅火器要定期檢查，公共區域也不能積水。」',[292,128]]],
+  c2:[['home',[['frog',110],['seal',220]],'你們去問社區管理員，看看家外面有沒有危險。'],['home',[['seal',160,'!']],'管理員：「停車場要夠亮、滅火器要定期檢查，公共區域也不能積水。」',[272,128]]],
   e2:[['home',[['frog',160]],'線索 2：居家安全也包括社區的公共空間。地圖上又多了好幾個地方！']],
   c3:[['kitchen',[['frog',160,'?']],'地圖上只剩一個問號：「如果有人讓我受傷，怎麼辦？」']],
   truth:['問號那裡該寫什麼，地圖才完整？','告訴師長，或撥打 113 保護專線','自己默默忍耐','撥打 104 查號'],
@@ -1360,7 +1375,7 @@ const STORY={
  s41:{card:'等',goal:'幫圓圓重新排一張全家都參與的家事表，讓媽媽可以休息。',
   c1:[['home',[['redpanda',160,'?']],'小熊貓家的冰箱上貼著家事表，可是上面只有媽媽的名字！'],['home',[['redpanda',110,'sad'],['me',220]],'圓圓：「媽媽每天都好累。我想重新排家事表，讓她休息一下。」'],['home',[['me',160,'!']],'你：「我們先想想，在家裡可以怎麼表達關心。」']],
   e1:[['home',[['me',160]],'線索 1：做家事是全家人共同的責任，主動幫忙就是用行動表達關心。']],
-  c2:[['home',[['redpanda',110,'!'],['redpanda',220,'!']],'圓圓和哥哥為了誰洗碗吵起來，越吵越大聲。'],['home',[['redpanda',160,'sad']],'哥哥：「為什麼是我？」',[48,40]]],
+  c2:[['home',[['redpanda',110,'!'],['redpanda',220,'!']],'圓圓和哥哥為了誰洗碗吵起來，越吵越大聲。'],['home',[['redpanda',160,'sad']],'哥哥：「為什麼是我？」',[48,42]]],
   e2:[['home',[['me',160]],'線索 2：先覺察情緒、想想為什麼生氣，冷靜下來再好好說，就不會越吵越大。']],
   c3:[['home',[['redpanda',160,'?']],'兄妹冷靜下來後，一起拿出白紙，準備排新的家事表。']],
   truth:['新的家事表怎麼排最好？','全家依照時間、能力和興趣一起分工','全部交給媽媽','誰猜拳輸了就做全部'],
@@ -1368,7 +1383,7 @@ const STORY={
  s42:{card:'你',goal:'讓小鴨和海豹這一組，在下課前順利交出實驗報告。',
   c1:[['classroom',[['duck',110,'?'],['seal',220]],'自然課分組做實驗，小鴨和不熟的海豹同一組。'],['classroom',[['duck',160,'sad']],'小鴨：「他看起來好兇……可是下課前一定要交實驗報告。」'],['classroom',[['me',160,'!']],'你：「我們先想想，怎麼和不熟的同學好好相處。」']],
   e1:[['classroom',[['me',160]],'線索 1：「主動」是第一步。先改變對別人的負面印象，主動表達善意。']],
-  c2:[['classroom',[['duck',110,'!'],['seal',220,'sad']],'好不容易開始合作，小鴨卻不小心打翻了海豹的水。'],['classroom',[['seal',160,'sad']],'海豹：「我的實驗……」',[296,36]]],
+  c2:[['classroom',[['duck',110,'!'],['seal',220,'sad']],'好不容易開始合作，小鴨卻不小心打翻了海豹的水。'],['classroom',[['seal',160,'sad']],'海豹：「我的實驗……」',[272,42]]],
   e2:[['classroom',[['me',160]],'線索 2：錯在自己時，要認錯並真心道歉；選擇原諒，能讓自己不再生氣。']],
   c3:[['classroom',[['duck',110,'sad'],['seal',220,'sad']],'離下課只剩十分鐘，兩個人卻都不說話……']],
   truth:['怎樣才能讓這一組完成實驗？','小鴨真心道歉，海豹選擇原諒，一起重做','兩個人都假裝沒發生','兩個人各做各的'],
@@ -1376,7 +1391,7 @@ const STORY={
  s43:{card:'們',goal:'找出小海的作品被弄壞的真相，解開她和章魚的誤會。',
   c1:[['park',[['seal',160,'!']],'美勞作品要在公園展覽，可是海豹小海的作品被弄壞了！'],['park',[['seal',110,'!'],['octopus',220,'?']],'小海：「一定是你弄的，章魚！」'],['park',[['me',160,'!']],'你：「先別急著生氣，我們把真相找出來。」']],
   e1:[['park',[['me',160]],'線索 1：同理心就是把自己想像成對方，體會他的感受。章魚現在一定也很難過。']],
-  c2:[['park',[['octopus',160,'sad']],'章魚：「不是我……我只是想幫忙把它扶好。」'],['park',[['octopus',110],['me',220]],'章魚還說，有同學要他幫忙寫作業，他不知道怎麼拒絕，心情很亂。',[28,30]]],
+  c2:[['park',[['octopus',160,'sad']],'章魚：「不是我……我只是想幫忙把它扶好。」'],['park',[['octopus',110],['me',220]],'章魚還說，有同學要他幫忙寫作業，他不知道怎麼拒絕，心情很亂。',[42,42]]],
   e2:[['park',[['me',160]],'線索 2：發生誤會要勇敢說出想法；拒絕不合理的要求要有禮貌。']],
   c3:[['park',[['me',160,'?']],'你檢查作品旁邊，發現旁邊的旗子也倒了，地上有被大風吹過的痕跡。']],
   truth:['真相是什麼？小海該怎麼做？','是大風吹倒的，小海要好好聽章魚說明','是章魚弄壞的，要罵他','不管真相，繼續生氣'],
@@ -1396,7 +1411,7 @@ const TUT=[['office',[['dragon',100],['me',230]],'小龍顧問：「歡迎加入
  ['office',[['dragon',100],['me',230,'?']],'小龍顧問：「每個案件有三關：蒐證，判斷線索對不對；問話，選出正確答案；破案，決定怎麼做最好。」'],
  ['office',[['dragon',160,'!']],'小龍顧問：「一次就答對，推理板就多一張線索卡。亂猜答對的題目，最後會再考一次喔！」'],
  ['office',[['dragon',100],['me',230]],'小龍顧問：「題目要看清楚再回答喔！破案最後還有『推理時間』，要用線索找出真相！」'],
- ['office',[['thief',160]],'小龍顧問：「對了……聽說有個怪盜，會把深藍色的卡片藏在漫畫裡。看到就點它！」'],
+ ['office',[['thief',160]],'小龍顧問：「對了……聽說有個怪盜，會把這種閃閃發亮的深藍色卡片，藏在案件的漫畫裡。看到就點它！」',[250,70]],
  ['office',[['dragon',100,'happy'],['me',230,'happy']],'小龍顧問：「答對賺偵探幣，可以到『偵探衣櫃』買裝備；蓋的章和卡片都收在『案件簿』。出發吧！」']];
 
 /* ===== 漫畫格：場景背景（320×180） ===== */
@@ -1419,13 +1434,13 @@ function castSVG([who,x,mood]){const y=118;let g='';
  if(mood==='sad')g+=`<path d="M${x-14} ${y-6} q-4 8 0 11 q4 -3 0 -11Z" fill="#7bc8f0" stroke="${INK}" stroke-width="1.4"/>`;
  if(mood==='happy')g+=`<path transform="translate(${mx} ${my})" d="M0 6 C-9 -1 -6 -9 0 -4 C6 -9 9 -1 0 6Z" fill="#ff8fa3" stroke="${INK}" stroke-width="1.6"/>`;
  return g}
-const cardSVG=(x,y)=>`<g class="tcard" data-act="tcard" transform="translate(${x} ${y}) rotate(-12)" style="cursor:pointer"><rect x="-11" y="-14" width="22" height="28" rx="3" fill="#2f3e5c" stroke="#f2c14e" stroke-width="2"/><text y="5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="14" fill="#f2c14e">?</text><rect x="-20" y="-22" width="40" height="44" fill="transparent"/></g>`;
+const cardSVG=(x,y,demo)=>`<g ${demo?'':'class="tcard" data-act="tcard"'} transform="translate(${x} ${y})" style="cursor:pointer"><circle r="30" fill="#ffe066" opacity=".35" class="tglow"/><g transform="rotate(-12)"><rect x="-17" y="-22" width="34" height="44" rx="4" fill="#2f3e5c" stroke="#f2c14e" stroke-width="3"/><text y="8" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="22" fill="#f2c14e">?</text></g><path d="M22 -24 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5Z" fill="#fff6c2" stroke="#e0a800" stroke-width="1.2" class="tspark"/><rect x="-34" y="-34" width="68" height="68" fill="transparent"/></g>`;
 /* ===== 故事播放 ===== */
 let ST=null;
 function stRender(){const b=document.querySelector('.ov .box');if(b&&b.querySelector('.story'))b.innerHTML=storyHTML();else overlay(storyHTML())}
 function storyHTML(){const p=ST.panels[ST.i],[bg,cast,txt,card]=p,L=ST.L,showCard=card&&STORY[L.id]&&STORY[L.id].card&&!(S.cards||{})[L.id],goal=STORY[L.id]&&STORY[L.id].goal;
  const sp=txt.match(/^([^：]{1,6})：(.*)$/);
- return `<div class="story"><div class="st-h"><small>${esc(L.case)}</small><b>${esc(ST.title)}</b></div>${goal?`<div class="st-goal"><b>任務</b>${esc(goal)}</div>`:''}<div class="st-p"><svg viewBox="0 0 320 180" aria-hidden="true">${BG[bg]||''}${cast.map(castSVG).join('')}${showCard?cardSVG(...card):''}<rect x="1.5" y="1.5" width="317" height="177" rx="10" fill="none" ${SK} stroke-width="3"/></svg></div>
+ return `<div class="story"><div class="st-h"><small>${esc(L.case)}</small><b>${esc(ST.title)}</b></div>${goal?`<div class="st-goal"><b>任務</b>${esc(goal)}</div>`:''}<div class="st-p"><svg viewBox="0 0 320 180" aria-hidden="true">${BG[bg]||''}${cast.map(castSVG).join('')}${showCard?cardSVG(...card):''}${card&&L.id==='tut'?cardSVG(card[0],card[1],1):''}<rect x="1.5" y="1.5" width="317" height="177" rx="10" fill="none" ${SK} stroke-width="3"/></svg></div>
  <div class="st-t">${sp?`<b>${esc(sp[1])}</b>${esc(sp[2])}`:esc(txt)}</div><div class="st-n">${ST.panels.map((_,k)=>`<i class="${k===ST.i?'on':''}"></i>`).join('')}</div>
  <div class="btns"><button class="go w" data-act="stskip">跳過</button><button class="go" data-act="stnext">${ST.i<ST.panels.length-1?'下一格 ▶':ST.last}</button></div></div>`}
 function playStory(panels,L,title,last,done){if(!panels||!panels.length){done&&done();return}ST={panels,L,i:0,title,last,done};overlay(storyHTML());speak(panels[0][2])}
@@ -1474,6 +1489,18 @@ function showTut(){S.tut=1;save();playStory(TUT,TUT_L,'新手教學','開始辦�
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;
  if(t.dataset.act==='made')setTimeout(()=>{if(!S.tut&&S.created)showTut()},60);
  if(t.dataset.act==='tut'){e.preventDefault();showTut()}});
+
+/* 案件檔案：任務、蒐集到的線索、真相、課本重點 */
+function caseFileHTML(L){const st=STORY[L.id]||{},d1=layerDone(L,1),d2=layerDone(L,2),d3=layerDone(L,3);
+ const clue=(arr)=>arr&&arr.length?arr[arr.length-1][2].replace(/^線索\s*\d+：/,''):'';
+ const item=(n,t,on,lock)=>`<div class="cf-i ${on?'on':''}"><div class="cf-n">${n}</div><div class="cf-t">${on?esc(t):`<span class="lock">${lock}</span>`}</div></div>`;
+ const pts=(L.T||[]).filter(x=>x[1]).map(x=>x[0]);
+ return `<div class="cfile"><div class="cf-h">${caseIcon(L.id,.9)}<div><small>案件 ${esc(L.no)}　${esc(L.name)}</small><h2>${esc(L.case)}</h2></div></div>
+ ${st.goal?`<div class="goal"><b>任務</b>${esc(st.goal)}</div>`:''}
+ ${item('線索 1',clue(st.e1),d1,'完成「蒐證」後解鎖')}${item('線索 2',clue(st.e2),d2,'完成「問話」後解鎖')}${item('真相',st.truth?st.truth[1]+'。'+clue(st.e3):'',d3,'完成「破案」後解鎖')}
+ ${pts.length?`<h3 class="cf-s">課本重點筆記</h3>${d1?`<ul class="cf-p">${pts.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'<p class="lock">完成「蒐證」後，就能看到這一課的重點筆記。</p>'}`:''}
+ <div class="btns"><button class="go w" data-act="close">關閉</button><button class="go" data-act="play" data-i="${LV.indexOf(L)}">去辦案</button></div></div>`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act="cfile"]');if(!t)return;e.stopPropagation();overlay(caseFileHTML(LV[+t.dataset.i]))},true);
 
 ensureSt();checkMedals();save();render();cloud();
 }
