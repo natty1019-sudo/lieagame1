@@ -201,6 +201,11 @@ h2.sec{font-size:26px;margin:22px 0 8px;font-family:"LXGW WenKai TC",sans-serif}
 @keyframes popin{from{transform:scale(.8) rotate(-3deg);opacity:0}}
 @media(max-width:640px){.house{grid-template-columns:1fr}.pv{position:static}.pv svg{max-width:200px}.me span{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* 視窗內容太長時：可以捲動，按鈕固定在底部 */
+.ov{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ov .box{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.ov .box>.btns{position:sticky;bottom:-24px;margin-bottom:-24px;padding:12px 0 16px;background:inherit;z-index:2;box-shadow:0 -10px 12px -10px #0003}
 </style>
 </head>
 <body>
